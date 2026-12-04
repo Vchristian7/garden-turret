@@ -158,7 +158,7 @@ td.n{white-space:nowrap;font-weight:600}
 <li><b>Bearing:</b> an 8" lazy susan rated for 400 lb. It carries all the weight, so the motor only has to turn the load, never hold it up.</li>
 <li><b>Fixed hub:</b> a printed hub screwed down through the Ender plate holds the 100T pulley still, on six M4 bolts on a 46 mm circle. Its 30 mm bore carries the power cable up into the turret, and a fin on it trips the pan endstop.</li>
 <li><b>Drive:</b> the pan motor hangs face-up in a bracket on the rotating deck, 75.7 mm from the axis, and "walks" itself around the fixed pulley.</li>
-<li><b>Tension:</b> the bracket slides 5 mm in and 7.5 mm out on a spring, so it fits belts from about 271 to 294 mm.</li>
+<li><b>Tension:</b> the bracket slides 5 mm in and 7.5 mm out, and a printed push clip with a spring keeps the motor pressed outward. Belt tension stays even all the way around, and it fits belts from about 271 to 294 mm.</li>
 <li><b>Range:</b> ±170°, limited in software so the cable through the hub never winds up.</li>
 </ul></div>
 <div class="box"><h3>Tilt axis</h3>
@@ -178,8 +178,8 @@ td.n{white-space:nowrap;font-weight:600}
 <tr><td class="n">Plywood base</td><td>¾" plywood</td><td>Screws to the top of the 4×4 post</td></tr>
 <tr><td class="n">Ender bottom plate</td><td>Aluminum (from printer)</td><td>Fixed mount; holds the bearing's lower ring and the hub</td></tr>
 <tr><td class="n">Lazy susan</td><td>Steel, 8"</td><td>Pan bearing; wide ring turns with the deck</td></tr>
-<tr><td class="n">Deck</td><td>PA6-CF, Ø226 × 14 mm</td><td>Turns with pan; carries the pan motor bracket. Rim notches drain rain outside the bearing</td></tr>
-<tr><td class="n">Electronics bay</td><td>6 printed 57 mm standoffs on M5 rod</td><td>Board, Pi and converters, under cover and turning with the turret</td></tr>
+<tr><td class="n">Deck</td><td>PA6-CF, Ø226 mm</td><td>Turns with pan; carries the pan motor bracket. Rim notches drain rain outside the bearing</td></tr>
+<tr><td class="n">Electronics bay</td><td>6 printed 47 mm standoffs on M5 rod</td><td>Board, Pi and converters, under cover and turning with the turret</td></tr>
 <tr><td class="n">Top plate</td><td>Ender heated bed plate (aluminum)</td><td>Holds the uprights and camera; six M5 on a 196 mm circle</td></tr>
 </tbody></table></div>
 <h3>Printed parts</h3>
@@ -328,10 +328,10 @@ base:{n:'Plywood base',d:'¾" plywood, 10 × 10", screwed to the top of the post
 ender:{n:'Ender bottom plate',d:'The fixed mount for the pan axis. The lazy susan\'s lower ring and the fixed hub screw to it.',s:'Ender-3 Neo frame',t:'ender'},
 susan:{n:'8" lazy susan bearing',d:'Pan bearing rated for 400 lb. It carries all the weight, so the pan motor only turns the load and never holds it up.',s:'Hardware store / Amazon',t:'buy'},
 hub:{n:'Fixed hub + 100T pan pulley',d:'Printed hub screwed through the Ender plate. Holds the 100-tooth pulley still on six M4 bolts (46 mm circle), carries the power cable up its 30 mm bore, and has a fin that trips the pan endstop. Shims of 1 to 5 mm line its teeth up with the motor\'s.',s:'Printed, PA6-CF',t:'print'},
-deck:{n:'Pan deck',d:'Printed Ø226 × 14 mm deck that turns with the turret. Radial slots fit the bearing\'s ring, and rim notches drain rain outside the bearing.',s:'Printed, PA6-CF',t:'print'},
+deck:{n:'Pan deck',d:'Printed Ø226 mm deck that turns with the turret. Radial slots fit the bearing\'s ring, and rim notches drain rain outside the bearing.',s:'Printed, PA6-CF',t:'print'},
 panmotor:{n:'Pan stepper + bracket',d:'Creality 42-34 NEMA 17 with its 20T pulley, hanging face-up in a printed bracket 75.7 mm from the axis. A spring slides it to tension the belt. 5:1 reduction, 44.44 steps per degree.',s:'Motor from the Ender-3 Neo; bracket printed',t:'ender'},
 belt:{n:'GT2 closed-loop belts',d:'Two 280 mm × 6 mm loops, one per axis. No joint means no clamp to slip and no weak point.',s:'Closed-loop GT2 belts',t:'buy'},
-standoffs:{n:'Standoffs (×6)',d:'Printed 57 mm tubes over M5 threaded rod, holding the top plate above the deck. Deck, standoffs and plate form a stiff box.',s:'Printed + M5 rod',t:'print'},
+standoffs:{n:'Standoffs (×6)',d:'Printed 47 mm tubes over M5 threaded rod, holding the top plate above the deck. Deck, standoffs and plate form a stiff box.',s:'Printed + M5 rod',t:'print'},
 ebox:{n:'Electronics bay',d:'Between the deck and top plate, turning with the turret and out of the spray: the Creality v4.2.2 board, Raspberry Pi 5 + AI HAT+, 5 V and 6 V converters and a 5 A fuse.',s:'Pi 5 from CanaKit; AI HAT+ from Raspberry Pi; board and supply from the Ender',t:'buy',l:'https://www.raspberrypi.com/products/ai-hat/'},
 plate:{n:'Top plate (Ender bed plate)',d:'The printer\'s heated bed plate reused as a flat, stiff top plate, bolted to the standoffs with six M5 on a 196 mm circle. Its heater is disconnected.',s:'Ender-3 Neo heated bed',t:'ender'},
 upright:{n:'2040 uprights',d:'Two 17" aluminum extrusions from the printer, bolted straight up through the top plate. They carry the tilt axis.',s:'Ender-3 Neo frame',t:'ender'},
@@ -344,7 +344,7 @@ spine:{n:'2020 spine + strap saddles',d:'A 2020 extrusion under the yoke bridge 
 gun:{n:'Electric water gun',d:'M4-style electric water gun, about 31" long and 7 lb. A pump fires a stream while the trigger is pressed.',s:'Imported toy water gun',t:'buy'},
 battery:{n:'Battery pack (magazine)',d:'The gun\'s rechargeable battery, shaped like a magazine. It powers the gun\'s pump.',s:'Came with the water gun',t:'buy'},
 servo:{n:'Trigger servo',d:'MG996R metal-gear servo (15.2 kg·cm at 6 V) in a printed clamp zip-tied under the trigger guard. A printed arm presses the trigger with about 120 N. Driven from the board\'s BLTouch port.',s:'Miuzei MG996R; clamp and arm printed',t:'buy'},
-camera:{n:'Camera + housing',d:'Camera Module 3 Wide in a sealed printed housing on a GoPro-style mount at the front of the top plate. It turns with pan but not tilt, so the picture stays steady.',s:'Raspberry Pi; housing printed',t:'buy',l:'https://www.raspberrypi.com/products/camera-module-3/'},
+camera:{n:'Camera + housing',d:'Camera Module 3 Wide in a sealed, tilt-adjustable printed housing (body and lid) on a GoPro-style mount at the front of the top plate. It turns with pan but not tilt, so the picture stays steady.',s:'Raspberry Pi; housing printed',t:'buy',l:'https://www.raspberrypi.com/products/camera-module-3/'},
 cable:{n:'Power cord',d:'The only cable crossing the rotating joint. It comes up through the base and the hub\'s bore into the bay, which is why pan is limited to ±170°.',s:'24 V supply from the Ender, GFCI outlet',t:'ender'}
 };
 const tagName={buy:['Bought','t-buy'],ender:['From the Ender-3 Neo','t-ender'],print:['3D printed','t-print']};
@@ -405,7 +405,7 @@ add(pan,B(1.9,.16,1.9),M(0x2f5d50),MX,2.5,0,'panmotor');
 for(const[x,z]of[[-.9,-.9],[.9,-.9],[-.9,.9],[.9,.9]])add(pan,B(.18,1.4,.18),M(0x2f5d50),MX+x,1.8,z,'panmotor');
 add(pan,C(.25,.25,.45,24),mat.steel,MX,2.78,0,'panmotor');
 {const len=MX;for(const s of[-1,1])add(pan,B(len,.24,.05),mat.belt,MX/2,2.72,s*.92,'belt');}
-for(let i=0;i<6;i++){const a=i*Math.PI/3+Math.PI/6;add(pan,C(.24,.24,2.24,16),mat.nylon,3.86*Math.cos(a),2.17,3.86*Math.sin(a),'standoffs')}
+for(let i=0;i<6;i++){const a=i*Math.PI/3+Math.PI/6;add(pan,C(.24,.24,1.85,16),mat.nylon,3.86*Math.cos(a),2.42,3.86*Math.sin(a),'standoffs')}
 add(pan,B(2.6,1.5,3.4),mat.box,-1.95,1.85,0,'ebox');
 add(pan,B(1.2,.12,.9),mat.green,-2.0,2.66,-.6,'ebox');
 add(pan,B(9.25,.12,9.25),mat.alu,0,3.35,0,'plate');
