@@ -156,7 +156,7 @@ td.n{white-space:nowrap;font-weight:600}
 <div class="box"><h3>Pan axis</h3>
 <ul class="l">
 <li><b>Bearing:</b> an 8" lazy susan rated for 400 lb. It carries all the weight, so the motor only has to turn the load, never hold it up.</li>
-<li><b>Fixed hub:</b> a printed hub screwed down through the Ender plate holds the 100T pulley still, on six M4 bolts on a 46 mm circle. Its 30 mm bore carries the power cable up into the turret, and a fin on it trips the pan endstop.</li>
+<li><b>Fixed hub:</b> a printed hub screwed down through the Ender plate holds the 100T pulley still, on six M4 bolts on a 46 mm circle. Its 30 mm bore carries the power cable up into the turret, and it has a fin for an optional pan homing switch.</li>
 <li><b>Drive:</b> the pan motor hangs face-up in a bracket on the rotating deck, 75.7 mm from the axis, and "walks" itself around the fixed pulley.</li>
 <li><b>Tension:</b> the bracket slides 5 mm in and 7.5 mm out, and a printed push clip with a spring keeps the motor pressed outward. Belt tension stays even all the way around, and it fits belts from about 271 to 294 mm.</li>
 <li><b>Range:</b> ±170°, limited in software so the cable through the hub never winds up.</li>
@@ -210,7 +210,7 @@ td.n{white-space:nowrap;font-weight:600}
 <h3>The board</h3>
 <p>The printer's Creality v4.2.2 board (GD32F303RET6 chip) runs both steppers through its built-in drivers. A 3D printer board is already a precise motion controller, so it replaces separate stepper drivers and handles smooth acceleration on its own.</p>
 <h3>The trigger</h3>
-<p>An MG996R metal-gear servo, clamped under the trigger guard with two heavy zip ties, presses the trigger with a printed arm. It's rated 15.2 kg·cm at 6 V, so on its 12 mm arm it pulls about 120 N, roughly 13 times the trigger's pull. Three arm heights fit different guard bars.</p>
+<p>An MG996R metal-gear servo, clamped under the trigger guard with two heavy zip ties, presses the trigger with a printed arm. It's rated 15.2 kg·cm at 6 V, so on its 12 mm arm it pulls about 120 N, roughly 13 times the trigger's pull. The included arm is the 14 mm finger-height version, which sits just above the guard bar.</p>
 <h3>Why a Pi 5 with only 2 GB</h3>
 <p>Detection runs on the AI HAT's Hailo-8L chip, not the Pi's processor, so more memory wouldn't make it faster.</p>
 <h3>Why the camera is fixed</h3>
@@ -299,7 +299,7 @@ td.n{white-space:nowrap;font-weight:600}
 <li><code>1 Assembly Guide/</code><span>An 18-page PDF in 16 numbered steps, with full parts, printing and fastener lists: stripping the donor printer, the mechanical build, wiring, flashing the firmware, installing the software, bench testing, calibration and outdoor mounting.</span></li>
 <li><code>2 Pi Software/</code><span><code>turret.zip</code>: the program, phone page and installer below.</span></li>
 <li><code>3 Firmware/</code><span>GT14, the ready-to-flash firmware, plus every Marlin source file changed for the turret and a list of each change.</span></li>
-<li><code>4 Printed Parts/</code><span>STL files for the hub, deck, motor bracket, standoffs, tilt head and bearing block, pulleys, axle collars and spacers, yoke, saddles, trigger clamp and arms, and camera housing.</span></li>
+<li><code>4 Printed Parts/</code><span>31 STL files in seven folders: pan base, pan deck, tilt axis, gun cradle, trigger, camera housing, and extras (a fit-test coupon and the editable design source).</span></li>
 </ul>
 <h3>Inside the software and firmware</h3>
 <ul class="files">
@@ -307,7 +307,8 @@ td.n{white-space:nowrap;font-weight:600}
 <li><code>web/index.html</code><span>The phone control page.</span></li>
 <li><code>install.sh</code><span>Installs packages and sets the turret up as a service that starts at boot.</span></li>
 <li><code>Configuration.h + _adv.h</code><span>Marlin settings for the two-axis turret.</span></li>
-<li><code>_Bootscreen.h</code><span>The custom boot screen.</span></li>
+<li><code>MarlinCore.cpp, menu, pins</code><span>Code changes for the turret menu, the always-on outputs, trigger release on halt, and the silenced buzzer.</span></li>
+<li><code>turret_changes_list.txt</code><span>Every turret-specific line, by file.</span></li>
 </ul>
 <h3>Built on</h3>
 <ul class="l">
@@ -333,7 +334,7 @@ post:{n:'4×4 post',d:'Holds the turret about 5½ ft up so the camera sees over 
 base:{n:'Plywood base',d:'¾" plywood, 10 × 10", screwed to the top of the post. The Ender plate and hub screw down into it.',s:'Scrap ¾" plywood',t:'buy'},
 ender:{n:'Ender bottom plate',d:'The fixed mount for the pan axis. The lazy susan\'s lower ring and the fixed hub screw to it.',s:'Ender-3 Neo frame',t:'ender'},
 susan:{n:'8" lazy susan bearing',d:'Pan bearing rated for 400 lb. It carries all the weight, so the pan motor only turns the load and never holds it up.',s:'Hardware store / Amazon',t:'buy'},
-hub:{n:'Fixed hub + 100T pan pulley',d:'Printed hub screwed through the Ender plate. Holds the 100-tooth pulley still on six M4 bolts (46 mm circle), carries the power cable up its 30 mm bore, and has a fin that trips the pan endstop. Shims of 1 to 5 mm line its teeth up with the motor\'s.',s:'Printed, PA6-CF',t:'print'},
+hub:{n:'Fixed hub + 100T pan pulley',d:'Printed hub screwed through the Ender plate. Holds the 100-tooth pulley still on six M4 bolts (46 mm circle), carries the power cable up its 30 mm bore, and has a fin for an optional homing switch. Shims of 1 to 5 mm line its teeth up with the motor\'s.',s:'Printed, PA6-CF',t:'print'},
 deck:{n:'Pan deck',d:'Printed Ø226 mm deck that turns with the turret. Radial slots fit the bearing\'s ring, and rim notches drain rain outside the bearing.',s:'Printed, PA6-CF',t:'print'},
 panmotor:{n:'Pan stepper + bracket',d:'Creality 42-34 NEMA 17 with its 20T pulley, hanging face-up in a printed bracket 75.7 mm from the axis. A spring slides it to tension the belt. 5:1 reduction, 44.44 steps per degree.',s:'Motor from the Ender-3 Neo; bracket printed',t:'ender'},
 belt:{n:'GT2 closed-loop belts',d:'Two 280 mm × 6 mm loops, one per axis. No joint means no clamp to slip and no weak point.',s:'Closed-loop GT2 belts',t:'buy'},
