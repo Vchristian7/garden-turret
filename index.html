@@ -196,7 +196,8 @@ td.n{white-space:nowrap;font-weight:600}
 <ul class="l">
 <li><b>24 V supply</b> from the printer, behind a 5 A fuse, on a GFCI outdoor outlet.</li>
 <li><b>24 V → 5.1 V, 5 A buck converter</b> feeds the Pi over USB-C. The Pi 5 with the AI HAT can draw 3 A or more under load.</li>
-<li><b>24 V → 6 V, 4 A waterproof converter</b> powers the trigger servo, sharing a ground with the board so the servo can read its signal.</li>
+<li><b>24 V → 6 V, 4 A waterproof converter</b> powers the trigger servo. It's fed from the board's HOTEND terminals, which the firmware turns into an always-on 24 V output, and shares a ground with the board so the servo can read its signal.</li>
+<li><b>Electronics fan</b> on the board's BED terminals, switched on at power-up and kept running even if the board halts.</li>
 </ul></div>
 <div class="box"><h3>Signals</h3>
 <ul class="l">
@@ -264,16 +265,21 @@ td.n{white-space:nowrap;font-weight:600}
 <ul class="l">
 <li><b>Two axes only.</b> Z and the extruder are removed, along with SD printing and the printer menus.</li>
 <li><b>Degrees, not millimeters.</b> 44.44 steps per degree on both axes (200 steps × 16 microsteps × 5:1 ÷ 360°), so <code>G1 X90</code> means "pan to 90°".</li>
-<li><b>One servo.</b> The trigger servo runs on the BLTouch port, set with <code>M280</code>.</li>
+<li><b>Trigger servo.</b> On the BLTouch port's OUT pin, with the same signal on IN as a backup. Rest 90°, fire 120°, set with <code>M280</code>.</li>
+<li><b>Outputs repurposed.</b> The HOTEND terminals give always-on 24 V for the servo's converter; the BED terminals run the electronics fan.</li>
+<li><b>Motors never time out,</b> so the tilt axis always holds the gun.</li>
 <li><b>Faster serial.</b> 250,000 baud instead of 115,200, so aim updates arrive quickly.</li>
 <li><b>Emergency stops.</b> <code>M410</code> (stop moves now) and <code>M112</code> (full stop) work even with a full queue.</li>
 <li><b>Fail-safe trigger.</b> The trigger releases the moment the board halts or gets an emergency stop.</li>
-<li><b>Its own boot screen.</b> "Garden Turret" with a crosshair, and no printer branding left anywhere.</li>
+<li><b>Its own menu and boot screen.</b> The printer menus are replaced by turret commands (Home, Fire, Sweep test, Motors off), the buzzer is removed, and "Garden Turret" shows at power-up.</li>
 </ul>
-<pre><code>#define DEFAULT_MAX_ACCELERATION { 720, 540 }  // deg/s^2
-#define HOMING_FEEDRATE_MM_M { (30*60), (20*60) }
-#define HOMING_BUMP_MM       { 5, 5 }          // degrees
-#define MANUAL_FEEDRATE      { 30*60, 20*60 }  // deg/min</code></pre>
+<pre><code>#define DEFAULT_AXIS_STEPS_PER_UNIT { 44.4444, 44.4444 } // steps per degree
+#define DEFAULT_MAX_FEEDRATE        { 180, 120 }        // deg/s
+#define DEFAULT_MAX_ACCELERATION    { 200, 100 }        // deg/s^2
+#define NUM_SERVOS 2          // trigger on BLTouch OUT + IN
+#define TRIGGER_SERVO_REST  90
+#define TRIGGER_SERVO_FIRE 120
+#define DEFAULT_STEPPER_TIMEOUT_SEC 0  // motors always hold</code></pre>
 </div>
 </section>
 
@@ -292,7 +298,7 @@ td.n{white-space:nowrap;font-weight:600}
 <ul class="files">
 <li><code>1 Assembly Guide/</code><span>An 18-page PDF in 16 numbered steps, with full parts, printing and fastener lists: stripping the donor printer, the mechanical build, wiring, flashing the firmware, installing the software, bench testing, calibration and outdoor mounting.</span></li>
 <li><code>2 Pi Software/</code><span><code>turret.zip</code>: the program, phone page and installer below.</span></li>
-<li><code>3 Firmware/</code><span>The Marlin <code>.bin</code> and its configuration files.</span></li>
+<li><code>3 Firmware/</code><span>GT14, the ready-to-flash firmware, plus every Marlin source file changed for the turret and a list of each change.</span></li>
 <li><code>4 Printed Parts/</code><span>STL files for the hub, deck, motor bracket, standoffs, tilt head and bearing block, pulleys, axle collars and spacers, yoke, saddles, trigger clamp and arms, and camera housing.</span></li>
 </ul>
 <h3>Inside the software and firmware</h3>
