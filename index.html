@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Garden Turret</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* VOICE everyday maker build log, plain and exact
+   IDEA a finished project page: model first, then a tabbed spec binder
+   PICTURE an interactive 1:1-inch-scale 3D model of the turret, every part clickable
+   COLOR white sheets, garden green header, pumpkin orange accent, water blue for the spray system
+   TYPE IBM Plex Sans throughout, Plex Mono for code and part numbers
+   LAYOUT header, model with part panel beside it, tab bar, one tab at a time; stacks under 760px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1612);--ink:light-dark(#18201b,#e6ede8);--dim:light-dark(#5a675f,#9fb0a5);--line:light-dark(#e2e8e3,#26332b);--soft:light-dark(#f4f7f4,#151f19);--head:#163a27;--acc:#e8701a;--blue:#2a9fd6}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;margin:0;text-wrap:balance}
+h2{font-size:26px;margin-bottom:12px}h3{font-size:18px;margin:24px 0 8px}
+p{margin:0 0 12px;max-width:70ch}
+a{color:var(--blue)}
+code,pre{font-family:"IBM Plex Mono",monospace;font-size:14px}
+.wrap{max-width:1160px;margin:0 auto;padding:0 max(4vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--head);color:#eaf2ec;padding:28px 0 26px}
+header h1{font-size:clamp(32px,5vw,44px);letter-spacing:-.01em}
+header p{color:#b9cfc1;margin:8px 0 0;font-size:17px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:16px;font-size:14px;color:#cfe0d4}
+.meta b{color:#fff;font-weight:600}
+.done{display:inline-flex;align-items:center;gap:6px;background:#2e7d4f;color:#fff;border-radius:6px;padding:2px 10px;font-weight:600}
+.dl{display:inline-flex;align-items:center;gap:8px;margin-top:18px;background:var(--acc);color:#fff;text-decoration:none;font-weight:600;border-radius:8px;padding:11px 18px;min-height:44px}
+.dl:hover{background:#d0610f}
+.dl:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.done::before{content:"";width:7px;height:7px;border-radius:50%;background:#9ff0bd}
+</style>
+<header><div class="wrap">
+<h1>Garden Turret</h1>
+<p>A pole-mounted water turret that spots deer and squirrels with an AI camera, tracks them, and sprays them. It's built mostly from a parted-out 3D printer.</p>
+<div class="meta"><span class="done">Complete</span><span><b>Power</b> one 24 V plug</span><span><b>Control</b> phone, over Wi-Fi</span><span><b>Detection</b> ~30 fps on-device</span><span><b>Travel</b> pan ±170°, tilt −45° to +20°</span></div>
+<a class="dl" href="Garden-Turret.zip" download>Download project files (ZIP)</a>
+</div></header>
+
+<style>
+.model{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:0;border-bottom:1px solid var(--line)}
+.view{position:relative;min-height:min(68vh,600px);background:radial-gradient(ellipse at 50% 35%,light-dark(#fbfcfb,#1c2821),light-dark(#e6ece7,#0c130f))}
+.view canvas{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.hint{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--dim);pointer-events:none}
+.loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--dim);font-size:14px}
+.side{border-left:1px solid var(--line);padding:20px;display:flex;flex-direction:column;gap:16px;background:var(--bg)}
+.side h2{font-size:20px;margin:0}
+.side .k{font-size:13px;color:var(--dim);margin-top:10px}
+.side .v{margin:2px 0 0;font-size:15px}
+.ctl label{display:flex;justify-content:space-between;font-size:14px;font-weight:600}
+.ctl output{font-family:"IBM Plex Mono";font-weight:400;color:var(--dim)}
+input[type=range]{width:100%;accent-color:var(--acc);height:28px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{font:500 13px "IBM Plex Sans";border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:6px;padding:5px 9px;cursor:pointer;min-height:32px}
+.chips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.chips button:focus-visible,.tabs button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+@media(max-width:860px){.model{grid-template-columns:minmax(0,1fr)}.side{border-left:0;border-top:1px solid var(--line)}.view{min-height:420px}}
+</style>
+<section class="model" aria-label="Interactive 3D model">
+<div class="view" id="view"><div class="loading" id="loading">Loading 3D model…</div><span class="hint">Drag to orbit · scroll or pinch to zoom · click a part</span></div>
+<aside class="side">
+<div id="info">
+<h2 id="pName">Click any part</h2>
+<p class="v" id="pDoes" style="color:var(--dim)">Every piece of the model is labeled. Select one to see what it does and where it came from.</p>
+<div id="pMore"></div>
+</div>
+<div class="ctl"><label for="pan">Pan <output id="panOut">0°</output></label><input type="range" id="pan" min="-170" max="170" value="25"></div>
+<div class="ctl"><label for="tilt">Tilt <output id="tiltOut">0°</output></label><input type="range" id="tilt" min="-45" max="20" value="-8"></div>
+<div><div class="k" style="margin:0 0 6px">Parts</div><div class="chips" id="chips"></div></div>
+</aside>
+</section>
+
+<style>
+.tabs{position:sticky;top:0;z-index:4;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs .wrap{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.tabs button{flex:none;font:600 15px "IBM Plex Sans";background:none;border:0;border-bottom:3px solid transparent;color:var(--dim);padding:14px 14px 11px;cursor:pointer}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--acc)}
+.panel{padding:36px 0 56px}
+.panel[hidden]{display:none}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 40px}
+.box{border:1px solid var(--line);border-radius:8px;padding:16px 18px;background:var(--soft)}
+.box h3{margin-top:0}
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:8px 0 24px}
+.flow div{padding:14px 16px;border-right:1px solid var(--line)}
+.flow div:last-child{border-right:0}
+.flow small{display:block;color:var(--acc);font-weight:600;font-size:13px}
+.flow b{display:block;margin:2px 0 4px}
+.flow span{font-size:14px;color:var(--dim)}
+ul.l{padding-left:20px;margin:0 0 12px}ul.l li{margin:6px 0}
+pre{background:light-dark(#f3f5f3,#0b100d);border:1px solid var(--line);border-radius:8px;padding:14px 16px;overflow-x:auto;line-height:1.5}
+table{border-collapse:collapse;width:100%;font-size:15px}
+.scroll{overflow-x:auto}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--dim);font-weight:600}
+td.n{white-space:nowrap;font-weight:600}
+.tag{display:inline-block;font-size:12.5px;font-weight:600;border-radius:5px;padding:1px 8px;white-space:nowrap}
+.t-buy{background:color-mix(in srgb,var(--blue) 16%,transparent)}
+.t-ender{background:color-mix(in srgb,var(--acc) 20%,transparent)}
+.t-print{background:color-mix(in srgb,#2e7d4f 20%,transparent)}
+.files li{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:4px 16px;padding:12px 0;border-bottom:1px solid var(--line);list-style:none}
+.files{padding:0;margin:0}
+.files code{font-weight:500}
+@media(max-width:900px){.flow{grid-template-columns:minmax(0,1fr)}.flow div{border-right:0;border-bottom:1px solid var(--line)}.flow div:last-child{border-bottom:0}}
+@media(max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}.files li{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0}}
+</style>
+<nav class="tabs" role="tablist" aria-label="Project sections"><div class="wrap" id="tabs">
+<button role="tab" data-t="overview" aria-selected="true">Overview</button>
+<button role="tab" data-t="mechanics">Mechanics</button>
+<button role="tab" data-t="electronics">Electronics</button>
+<button role="tab" data-t="software">Software</button>
+<button role="tab" data-t="firmware">Firmware</button>
+<button role="tab" data-t="parts">Parts &amp; sources</button>
+<button role="tab" data-t="files">Files</button>
+</div></nav>
+
+<main class="wrap">
+
+<section class="panel" id="overview" role="tabpanel">
+<div class="grid2">
+<div>
+<h2>What it does</h2>
+<p>The turret sits on a 4×4 post about 5½ feet above the garden. A wide-angle camera watches the beds, and an AI accelerator on a Raspberry Pi picks out animals in real time. When a target shows up, the Pi steers the turret onto it, waits until it's locked on, and fires a short burst from an electric water gun.</p>
+<p>The motion system is a reused Ender-3 Neo: its motherboard, stepper motors, pulleys and even its bed plate now aim a 7 lb water gun instead of a print head. The motherboard still thinks in G-code, with pan as the X axis and tilt as Y.</p>
+<p>The whole thing runs from one 24 V plug and starts itself on power-up. Everything is controlled from a phone page the Pi serves over Wi-Fi.</p>
+</div>
+<div>
+<h2>How a shot happens</h2>
+<div class="flow" style="grid-template-columns:minmax(0,1fr)">
+<div><small>1 · See</small><b>Camera Module 3 Wide</b><span>102° × 67° view of the garden, fixed to the turret plate.</span></div>
+<div><small>2 · Detect</small><b>AI HAT+ (Hailo-8L)</b><span>YOLOv8 finds and boxes animals at about 30 frames a second.</span></div>
+<div><small>3 · Aim</small><b>Raspberry Pi 5</b><span>Converts the box into pan/tilt angles, leads moving targets, sends G-code over USB.</span></div>
+<div><small>4 · Move</small><b>Marlin motherboard</b><span>Plans smooth moves and drives the two steppers through belt reductions.</span></div>
+<div><small>5 · Fire</small><b>Trigger servo</b><span>After a few frames on target, the servo pulls the trigger for a timed burst.</span></div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="panel" id="mechanics" role="tabpanel" hidden>
+<h2>Mechanics</h2>
+<p>Everything is built around two belt-driven axes. Belts were chosen over direct drive because the reduction multiplies motor torque and divides each motor step into a smaller angle, which matters with a 31" gun hanging off the tilt axis. Both belts are closed loops: with no joint or clamp, there's nothing to slip and no weak point. Each motor sits in a slot so it can slide to tension its belt.</p>
+<div class="grid2">
+<div class="box"><h3>Pan axis</h3>
+<ul class="l">
+<li><b>Bearing:</b> an 8" lazy susan carries the entire upper turret.</li>
+<li><b>Drive:</b> a 100-tooth GT2 pulley is fixed to a center hub that never turns. The pan motor rides on the rotating deck with a 20-tooth pulley and "walks" itself around the hub on a closed-loop belt.</li>
+<li><b>Ratio:</b> 100 ÷ 20 = 5:1. A 1.8° motor step becomes 0.36°, and with 16× microstepping each step is about 0.02°.</li>
+<li><b>Range:</b> ±170°, limited in software so the cables never wind up.</li>
+</ul></div>
+<div class="box"><h3>Tilt axis</h3>
+<ul class="l">
+<li><b>Frame:</b> two 17" 2040 aluminum extrusions bolted straight up from the top plate through their end holes.</li>
+<li><b>Cradle:</b> side rails clamp the gun's receiver, with the axle placed at the gun's balance point so the motor holds as little weight as possible.</li>
+<li><b>Drive:</b> the second stepper sits on the right upright and turns a large pulley on the axle through a closed-loop belt.</li>
+<li><b>Range:</b> −45° (down into the rows) to +20°.</li>
+</ul></div>
+</div>
+<h3>The pan stack, bottom to top</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Layer</th><th>Material</th><th>Job</th></tr></thead>
+<tbody>
+<tr><td class="n">Plywood base</td><td>¾" plywood</td><td>Bolts to the top of the 4×4 post</td></tr>
+<tr><td class="n">Ender bottom plate</td><td>Aluminum (from printer)</td><td>Drilled and bolted to the base; the fixed mount, carries the 100T hub</td></tr>
+<tr><td class="n">Lazy susan</td><td>Steel, 8"</td><td>Pan bearing; wide ring bolts up through 4 far-apart holes</td></tr>
+<tr><td class="n">Top deck</td><td>PA6-CF (printed)</td><td>Turns with pan; the pan motor rides here</td></tr>
+<tr><td class="n">Top plate</td><td>Ender heated bed plate (aluminum)</td><td>Stiff plate on standoffs; holds the uprights and the camera</td></tr>
+</tbody></table></div>
+<h3>Motion tuning</h3>
+<p>The gun weighs about 7 lb, so quick starts and stops make the barrel wobble. Acceleration is set per axis (pan 300°/s², tilt 150°/s² by default) and can be adjusted live from the phone with <code>M201</code>/<code>M204</code> without reflashing.</p>
+</section>
+
+<section class="panel" id="electronics" role="tabpanel" hidden>
+<h2>Electronics</h2>
+<p>All electronics except the motors, servo and camera sit in a box on the post, so only light parts ride on the moving turret.</p>
+<div class="grid2">
+<div class="box"><h3>Power: one plug</h3>
+<ul class="l">
+<li><b>24 V supply</b> (from the printer) powers the motherboard and both steppers.</li>
+<li><b>24 V → 5 V, 5 A buck converter</b> set to 5.1 V feeds the Pi over USB-C, behind an inline fuse. The Pi 5 with the AI HAT can draw 3 A or more under load.</li>
+<li>The trigger servo runs from its own regulated rail off the 24 V supply.</li>
+</ul></div>
+<div class="box"><h3>Signals</h3>
+<ul class="l">
+<li><b>Pi → motherboard:</b> USB serial at 250,000 baud carrying G-code.</li>
+<li><b>Camera → Pi:</b> CSI ribbon, routed under the raised camera housing.</li>
+<li><b>Motherboard → servo:</b> PWM through Marlin's servo output, set with <code>M280</code>.</li>
+<li><b>Pi → phone:</b> Wi-Fi; the control page is served by the Pi itself.</li>
+</ul></div>
+</div>
+<h3>Why a Pi 5 with only 2 GB</h3>
+<p>Object detection runs on the AI HAT's Hailo-8L chip, not the Pi's CPU, so extra RAM wouldn't speed anything up. The 2 GB model saved money during a year of Pi price increases.</p>
+<h3>Why the standard camera, not NoIR</h3>
+<p>The standard Camera Module 3 gives true colors in daylight, which helps the detector. The Wide version's 102° field covers the garden without moving the camera.</p>
+</section>
+
+<section class="panel" id="software" role="tabpanel" hidden>
+<h2>Software</h2>
+<p>One Python program, <code>turret.py</code>, runs as a system service on the Pi. It reads frames from the camera, runs detection on the AI HAT, tracks a target, sends moves to the motherboard and serves the phone page.</p>
+<div class="grid2">
+<div>
+<h3>Tracking</h3>
+<ul class="l">
+<li><b>Pixel to angle:</b> the center of the target's box is converted to pan and tilt angles using the camera's field of view.</li>
+<li><b>Partial steps:</b> each frame the turret moves only part of the way to the target. It eases on smoothly instead of overshooting.</li>
+<li><b>Short queue:</b> only one or two moves wait in the motherboard at a time, so the turret aims where the animal is now, not where it was.</li>
+<li><b>Lead:</b> target speed is measured between frames and the aim is pushed ahead by about 0.25 s.</li>
+<li><b>Lock-on:</b> it fires only after several frames in a row inside the on-target tolerance, then waits out a cooldown.</li>
+</ul>
+<h3>About the labels</h3>
+<p>The stock YOLOv8 model knows 80 everyday categories, and none of them is deer or squirrel. Deer usually come up as horse, cow or sheep, and squirrels as cat, dog or bird. The target list is chosen to match what the garden's visitors actually get labeled.</p>
+</div>
+<div>
+<h3>Phone page</h3>
+<ul class="l">
+<li>Live video with detection boxes and a crosshair</li>
+<li>Auto / Manual switch; any manual control takes over</li>
+<li>Touch joystick, tap-to-aim on the video, and hold-to-fire</li>
+<li>Target picker, burst length, cooldown and confidence threshold</li>
+<li>No-fire zones and active hours</li>
+<li>Clip recording around every shot</li>
+<li>Phone alerts through ntfy</li>
+<li>Crosshair calibration and safe shutdown</li>
+</ul>
+<h3>Default settings (excerpt)</h3>
+<pre><code>'burst_ms': 600,          # spray length per shot
+'cooldown_s': 4.0,        # wait between shots
+'lock_frames': 4,         # frames on target before firing
+'lead_s': 0.25,           # aim ahead of a moving target
+'pan_min': -170.0, 'pan_max': 170.0,
+'tilt_min': -45.0, 'tilt_max': 20.0,
+'hfov': 102.0, 'vfov': 67.0,   # Camera Module 3 Wide</code></pre>
+</div>
+</div>
+</section>
+
+<section class="panel" id="firmware" role="tabpanel" hidden>
+<h2>Firmware</h2>
+<p>The printer's motherboard runs a custom build of Marlin 2.1.2.5, compiled for a two-axis turret. Changes from stock:</p>
+<div class="grid2">
+<ul class="l">
+<li><b>Two axes only.</b> Z and the extruder are removed, along with SD printing and the printer menus.</li>
+<li><b>Degrees, not millimeters.</b> Steps-per-unit are set so <code>G1 X90</code> means "pan to 90°".</li>
+<li><b>Faster serial.</b> 250,000 baud instead of 115,200, so aim updates arrive quickly.</li>
+<li><b>Emergency stops.</b> <code>M410</code> (stop moves now) and <code>M112</code> (full stop) work even with a full queue.</li>
+<li><b>Fail-safe trigger.</b> The trigger releases the moment the board halts or gets an emergency stop.</li>
+<li><b>Its own boot screen.</b> "Garden Turret" with a crosshair, and no printer branding left anywhere.</li>
+</ul>
+<pre><code>#define DEFAULT_MAX_ACCELERATION { 720, 540 }  // deg/s^2
+#define HOMING_FEEDRATE_MM_M { (30*60), (20*60) }
+#define HOMING_BUMP_MM       { 5, 5 }          // degrees
+#define MANUAL_FEEDRATE      { 30*60, 20*60 }  // deg/min</code></pre>
+</div>
+</section>
+
+<section class="panel" id="parts" role="tabpanel" hidden>
+<h2>Parts &amp; sources</h2>
+<p>About half the turret came out of one Ender-3 Neo, including its motherboard, power supply, both motors and the heated bed plate. Every part below is also clickable in the 3D model.</p>
+<div class="scroll"><table class="stack" id="partsTable">
+<thead><tr><th>Part</th><th>What it does</th><th>Source</th></tr></thead>
+<tbody></tbody></table></div>
+</section>
+
+<section class="panel" id="files" role="tabpanel" hidden>
+<h2>Files</h2>
+<p>Everything comes in one package, sorted into folders by function. Start with the assembly guide.</p>
+<p><a class="dl" href="Garden-Turret.zip" download style="margin-top:0">Download project files (ZIP)</a></p>
+<ul class="files">
+<li><code>1 Assembly Guide/</code><span>A 15-page PDF in 15 numbered steps: stripping the donor printer, the full mechanical build, wiring, flashing the firmware, installing the software, bench testing, calibration and outdoor mounting.</span></li>
+<li><code>2 Pi Software/</code><span><code>turret.zip</code>: the program, phone page and installer below.</span></li>
+<li><code>3 Firmware/</code><span>The Marlin <code>.bin</code> and its configuration files.</span></li>
+<li><code>4 Printed Parts/</code><span>STL files for the deck, camera housing, cradle rails and brackets.</span></li>
+</ul>
+<h3>Inside the software and firmware</h3>
+<ul class="files">
+<li><code>turret.py</code><span>Main program: camera, detection, tracking, firing, clips and the web server.</span></li>
+<li><code>web/index.html</code><span>The phone control page.</span></li>
+<li><code>install.sh</code><span>Installs packages and sets the turret up as a service that starts at boot.</span></li>
+<li><code>Configuration.h</code>, <code>Configuration_adv.h</code><span>Marlin settings for the two-axis turret.</span></li>
+<li><code>_Bootscreen.h</code><span>The custom boot screen.</span></li>
+</ul>
+<h3>Built on</h3>
+<ul class="l">
+<li><a href="https://github.com/MarlinFirmware/Marlin">Marlin firmware</a> (<a href="https://marlinfw.org/">documentation</a>)</li>
+<li><a href="https://github.com/raspberrypi/picamera2">Picamera2</a>, the Raspberry Pi camera library, including its Hailo helper</li>
+<li><a href="https://github.com/hailo-ai/hailo-rpi5-examples">Hailo Raspberry Pi 5 examples</a> and models</li>
+<li><a href="https://ntfy.sh/">ntfy</a> for phone notifications</li>
+</ul>
+</section>
+</main>
+
+<style>
+footer{border-top:1px solid var(--line);padding:22px 0 30px;color:var(--dim);font-size:14px}
+</style>
+<footer><div class="wrap">Garden Turret · a backyard build</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const P={
+post:{n:'4×4 post',d:'Holds the turret about 5½ ft up so the camera sees over the plants and can aim down into the rows.',s:'Lumber yard',t:'buy'},
+base:{n:'Plywood base',d:'Spreads the load across the top of the post and gives the metal plate something solid to bolt to.',s:'Scrap ¾" plywood',t:'buy'},
+ender:{n:'Ender bottom plate + 100T hub',d:'The fixed part of the pan axis. The 100-tooth pulley on its center hub never turns; the pan motor walks around it.',s:'Ender-3 Neo frame; GT2 100T pulley',t:'ender'},
+susan:{n:'8" lazy susan bearing',d:'The pan bearing. It carries the full weight of the upper turret and lets it turn smoothly.',s:'Hardware store / Amazon',t:'buy'},
+deck:{n:'PA6-CF top deck',d:'Rotating deck printed in carbon-fiber nylon for stiffness. The pan motor is mounted to it.',s:'Printed',t:'print'},
+panmotor:{n:'Pan stepper (42-34)',d:'NEMA 17 motor with a 20T pulley. Rides on the deck and drives against the fixed 100T hub for 5:1 reduction.',s:'Ender-3 Neo',t:'ender'},
+belt:{n:'GT2 closed-loop belts',d:'Molded toothed loops linking each motor to its larger pulley. No joint means no clamp to slip and no weak point, so the turret always knows its angle.',s:'Closed-loop GT2 belts, 6 mm',t:'buy'},
+plate:{n:'Top plate (Ender bed plate)',d:'The printer\'s heated bed plate, reused as a flat, stiff aluminum top plate on standoffs above the deck. The uprights and the camera mount to it. Its heater is left unpowered.',s:'Ender-3 Neo heated bed',t:'ender'},
+upright:{n:'2040 extrusion uprights',d:'Two 17" aluminum extrusions bolted straight up through their end holes. They carry the tilt axle.',s:'Aluminum extrusion',t:'buy'},
+tiltmotor:{n:'Tilt stepper (42-34)',d:'Second NEMA 17, mounted on the right upright. Drives the large pulley on the tilt axle through a belt.',s:'Ender-3 Neo',t:'ender'},
+axle:{n:'Tilt axle + pulley',d:'Runs between the uprights at the gun\'s balance point. The large pulley gives the tilt axis its reduction.',s:'Steel rod; GT2 pulley',t:'buy'},
+cradle:{n:'Gun cradle',d:'Side rails that clamp the receiver and hang the gun from the tilt axle.',s:'Printed + hardware',t:'print'},
+gun:{n:'Electric water gun',d:'M4-style electric water gun, about 31" long and 7 lb. A pump fires a stream each time the trigger closes.',s:'Imported toy water gun',t:'buy'},
+battery:{n:'Battery pack (magazine)',d:'The gun\'s rechargeable battery, shaped like a magazine. It powers the gun\'s pump.',s:'Came with the water gun',t:'buy'},
+servo:{n:'Trigger servo',d:'Pulls the trigger on command from the motherboard (M280). It releases automatically if anything stops or disconnects.',s:'Hobby servo',t:'buy'},
+camera:{n:'Camera + housing',d:'Camera Module 3 Wide in a sealed printed housing, tilt-adjustable on a GoPro-style mount at the front of the plate.',s:'Raspberry Pi; housing printed',t:'buy',l:'https://www.raspberrypi.com/products/camera-module-3/'},
+ebox:{n:'Electronics box',d:'Holds the Raspberry Pi 5 + AI HAT+, the Marlin motherboard, the 24 V supply and the 5 V buck converter.',s:'Pi 5 from CanaKit; AI HAT+ from Raspberry Pi; board and supply from the Ender',t:'buy',l:'https://www.raspberrypi.com/products/ai-hat/'},
+cable:{n:'Cable run',d:'Motor, servo and camera cables run up the post with slack at the pan center for ±170° of travel.',s:'Ender wiring + extensions',t:'ender'}
+};
+const tagName={buy:['Bought','t-buy'],ender:['From the Ender-3 Neo','t-ender'],print:['3D printed','t-print']};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// parts table + chips
+document.querySelector('#partsTable tbody').innerHTML=Object.values(P).map(p=>{const t=tagName[p.t];return `<tr><td class="n">${esc(p.n)}</td><td>${esc(p.d)}</td><td><span class="tag ${t[1]}">${t[0]}</span><br><span style="font-size:14px;color:var(--dim)">${p.l?`<a href="${p.l}">${esc(p.s)}</a>`:esc(p.s)}</span></td></tr>`}).join('');
+const chips=document.getElementById('chips');
+chips.innerHTML=Object.entries(P).map(([k,p])=>`<button data-k="${k}" aria-pressed="false">${esc(p.n.replace(/ \(.*\)/,''))}</button>`).join('');
+
+// tabs
+const tabs=[...document.querySelectorAll('#tabs button')];
+function show(id){if(!document.getElementById(id))id='overview';tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.t===id));document.querySelectorAll('.panel').forEach(s=>s.hidden=s.id!==id)}
+tabs.forEach(b=>b.addEventListener('click',()=>{show(b.dataset.t);try{history.replaceState(null,'','#'+b.dataset.t)}catch(e){}}));
+show(location.hash.slice(1));
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+
+// 3D
+const view=document.getElementById('view');
+if(window.THREE){
+document.getElementById('loading').remove();
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(36,1,0.5,500);
+cam.position.set(46,30,52);
+const ren=new THREE.WebGLRenderer({antialias:true,alpha:true});
+ren.setPixelRatio(Math.min(devicePixelRatio,2));
+view.prepend(ren.domElement);
+const ctl=new THREE.OrbitControls(cam,ren.domElement);
+ctl.target.set(0,6,0);ctl.enableDamping=true;ctl.minDistance=18;ctl.maxDistance=140;ctl.maxPolarAngle=Math.PI*0.62;
+scene.add(new THREE.HemisphereLight(0xffffff,0x5a6b5f,0.85));
+const sun=new THREE.DirectionalLight(0xffffff,0.75);sun.position.set(30,60,40);scene.add(sun);
+const fill=new THREE.DirectionalLight(0xffffff,0.25);fill.position.set(-40,10,-30);scene.add(fill);
+
+const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.6,metalness:.1},o));
+const mat={wood:M(0x9a6b3f,{roughness:.9}),ply:M(0xd2b27e,{roughness:.85}),alu:M(0xb9c1c5,{metalness:.6,roughness:.35}),steel:M(0x7d858a,{metalness:.7,roughness:.35}),dark:M(0x2b2f31),nylon:M(0x34373a,{roughness:.8}),motor:M(0x1d1f21,{metalness:.3}),motorcap:M(0xa9b0b4,{metalness:.6,roughness:.3}),belt:M(0x151515,{roughness:.9}),poly:M(0x232527,{roughness:.75}),polyl:M(0x2e3134,{roughness:.7}),orange:M(0xef6c16),blue:M(0x2a6fd6),box:M(0xdfe3e1,{roughness:.7}),lens:M(0x0b0d10,{metalness:.5,roughness:.15}),green:M(0x2e7d4f)};
+const meshes=[];
+function add(parent,geo,m,x,y,z,key,rx=0,ry=0,rz=0){const me=new THREE.Mesh(geo,m.clone());me.position.set(x,y,z);me.rotation.set(rx,ry,rz);me.userData.k=key;parent.add(me);meshes.push(me);return me}
+const B=(w,h,d)=>new THREE.BoxGeometry(w,h,d);
+const C=(r1,r2,h,s=32)=>new THREE.CylinderGeometry(r1,r2,h,s);
+
+// fixed base (units: inches)
+add(scene,B(3.5,30,3.5),mat.wood,0,-15.75,0,'post');
+add(scene,B(10,.75,10),mat.ply,0,.375-0.75,0,'base');
+add(scene,B(9,.25,9),mat.alu,0,.125,0,'ender');
+add(scene,C(1.6,1.6,.55,48),mat.alu,0,.55,0,'ender');
+add(scene,C(4,4,.35,64),mat.steel,0,.45,0,'susan');
+add(scene,B(9,7,4),mat.box,0,-12,3.9,'ebox');
+add(scene,B(1.4,.6,.2),mat.green,-2.5,-10,5.95,'ebox');
+add(scene,C(.25,.25,14,12),mat.belt,1.2,-4.5,2.1,'cable');
+
+// pan group
+const pan=new THREE.Group();scene.add(pan);
+add(pan,C(5,5,.4,64),mat.nylon,0,.85,0,'deck');
+add(pan,B(1.65,1.34,1.65),mat.motor,-3.1,1.72,1.9,'panmotor');
+add(pan,B(1.67,.15,1.67),mat.motorcap,-3.1,2.45,1.9,'panmotor');
+add(pan,C(.5,.5,.4,24),mat.steel,-3.1,.25,1.9,'panmotor');
+{const dx=-3.1,dz=1.9,len=Math.hypot(dx,dz),ang=Math.atan2(dz,dx);
+for(const s of[-1,1]){const off=s*1.2;const b=add(pan,B(len,.24,.06),mat.belt,dx/2-Math.sin(ang)*off*.75,.3,dz/2+Math.cos(ang)*off*.75,'belt');b.rotation.y=-ang;}}
+for(const[x,z]of[[-4.1,-4.1],[4.1,-4.1],[-4.1,4.1],[4.1,4.1]])add(pan,C(.25,.25,1.8,12),mat.steel,x,1.95,z,'plate');
+add(pan,B(9.25,.25,9.25),mat.alu,0,2.95,0,'plate');
+const UH=17,uy=3.08+UH/2;
+add(pan,B(.79,UH,1.57),mat.alu,-3.6,uy,0,'upright');
+add(pan,B(.79,UH,1.57),mat.alu,3.6,uy,0,'upright');
+for(const x of[-3.6,3.6])for(let i=0;i<2;i++)add(pan,B(.82,UH,.12),mat.steel,x,uy,i?.4:-.4,'upright');
+const PY=18.6;
+add(pan,B(1.65,1.65,1.34),mat.motor,4.85,PY-6,0,'tiltmotor',0,Math.PI/2,0);
+add(pan,B(.15,1.67,1.67),mat.motorcap,5.6,PY-6,0,'tiltmotor');
+add(pan,C(.5,.5,.4,24),mat.steel,4.3,PY-6,0,'tiltmotor',0,0,Math.PI/2);
+for(const s of[-1,1]){const b=add(pan,B(.06,6.1,.24),mat.belt,4.3,PY-3,s*1.05,'belt');b.rotation.x=s*0.09;}
+// camera at front of plate
+add(pan,B(.5,.4,.9),mat.dark,0,3.3,4.2,'camera');
+add(pan,B(1.6,1.3,1.1),mat.polyl,0,4.1,4.7,'camera',-.12);
+add(pan,C(.32,.32,.25,24),mat.lens,0,4.15,5.3,'camera',Math.PI/2-.12);
+
+// tilt group
+const tilt=new THREE.Group();tilt.position.set(0,PY,0);pan.add(tilt);
+add(tilt,C(.25,.25,7.2,16),mat.steel,0,0,0,'axle',0,0,Math.PI/2);
+add(tilt,C(1.6,1.6,.4,48),mat.alu,4.3,0,0,'axle',0,0,Math.PI/2);
+for(const x of[-.95,.95]){add(tilt,B(.2,1.1,13),mat.nylon,x,-.15,1,'cradle');add(tilt,B(.2,2,1.4),mat.nylon,x,0,0,'cradle');}
+
+// M4-style water gun, 31" overall, barrel along +z
+const g=new THREE.Group();g.position.set(0,.25,1.5);tilt.add(g);
+const pm=mat.poly,pl=mat.polyl;
+// stock: tapered body + butt pad + buffer tube
+{const s=new THREE.Shape();s.moveTo(0,0);s.lineTo(6.8,.35);s.lineTo(6.8,1.75);s.lineTo(0,2.15);s.lineTo(0,0);
+const st=new THREE.ExtrudeGeometry(s,{depth:1.45,bevelEnabled:true,bevelSize:.08,bevelThickness:.08,bevelSegments:2});st.translate(0,0,-.72);
+add(g,st,pm,0,-1.55,-15.2,'gun',0,-Math.PI/2,0);}
+add(g,B(1.55,2.4,.45),M(0x15171a,{roughness:.95}),0,-.45,-15.45,'gun');
+add(g,C(.55,.55,4.2,24),pl,0,.1,-8.3,'gun',Math.PI/2);
+add(g,C(.7,.7,.35,24),pm,0,.1,-6.3,'gun',Math.PI/2);
+// lower receiver + magwell
+add(g,B(1.25,1.45,7.2),pm,0,-.55,-2.5,'gun');
+add(g,B(1.3,1.9,2.6),pm,0,-1.5,-.6,'gun');
+// upper receiver + Picatinny rail with slots
+add(g,B(1.15,1.35,7.2),pl,0,.85,-2.5,'gun');
+add(g,B(.84,.28,7.2),pm,0,1.66,-2.5,'gun');
+for(let i=0;i<14;i++)add(g,B(.9,.1,.22),pl,0,1.84,-5.85+i*.5,'gun');
+add(g,B(.25,.35,1.1),pl,.7,1.05,-5.3,'gun');
+add(g,B(.22,.6,.6),pm,.68,.95,-1.6,'gun');
+// pistol grip, trigger guard, trigger
+add(g,B(1,3.1,1.25),pm,0,-2.65,-4.7,'gun',-.33);
+add(g,B(.35,.12,2.3),pm,0,-1.95,-3.05,'gun');
+add(g,B(.12,.75,.12),pl,0,-1.6,-2.1,'gun',.25);
+add(g,B(.16,.55,.2),M(0x3c3f42),0,-1.6,-3.2,'gun',.25);
+// handguard with vent slots
+add(g,C(.95,.95,7,32),pl,0,.6,4.6,'gun',Math.PI/2);
+for(let i=0;i<6;i++){add(g,B(.08,.22,.75),pm,.95,.6,1.8+i*1.05,'gun');add(g,B(.08,.22,.75),pm,-.95,.6,1.8+i*1.05,'gun');}
+add(g,C(1.02,1.02,.35,32),pm,0,.6,1.0,'gun',Math.PI/2);
+// front sight post, barrel, orange safety tip / nozzle
+add(g,B(.6,.75,.7),pm,0,.65,8.6,'gun');
+add(g,B(.4,1.4,.55),pm,0,1.55,8.6,'gun');
+add(g,B(.5,.18,.5),pm,0,2.15,8.6,'gun');
+add(g,C(.32,.32,6,20),pm,0,.6,11.4,'gun',Math.PI/2);
+add(g,C(.45,.45,1.1,20),mat.orange,0,.6,14.9,'gun',Math.PI/2);
+// magazine-shaped battery, slight curve
+add(g,B(.9,3.2,2.2),pm,0,-3.6,-.55,'battery',.1);
+add(g,B(.95,1.7,2.15),pm,0,-5.85,-.15,'battery',.2);
+add(g,B(.96,.25,2.3),M(0x1a1c1e),0,-6.75,.05,'battery',.2);
+// trigger servo on right rail
+add(tilt,B(.5,.85,1.6),mat.blue,1.3,-.9,-1.4,'servo');
+add(tilt,B(.6,.08,1.9),mat.blue,1.3,-.45,-1.4,'servo');
+add(tilt,B(.06,.06,1.3),mat.steel,.9,-1.25,-.9,'servo',.3);
+
+// ground disc for scale
+const gr=new THREE.Mesh(new THREE.CircleGeometry(60,64),new THREE.MeshStandardMaterial({color:0x4f7a4a,roughness:1,transparent:true,opacity:.18}));
+gr.rotation.x=-Math.PI/2;gr.position.y=-30.8;scene.add(gr);
+
+// sizing
+const size=()=>{const w=view.clientWidth,h=view.clientHeight;ren.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<520?48:36;cam.updateProjectionMatrix()};
+const ro=new ResizeObserver(size);ro.observe(view);size();
+
+// controls
+const panI=document.getElementById('pan'),tiltI=document.getElementById('tilt');
+const setPose=()=>{pan.rotation.y=THREE.MathUtils.degToRad(+panI.value);tilt.rotation.x=-THREE.MathUtils.degToRad(+tiltI.value);document.getElementById('panOut').textContent=panI.value+'°';document.getElementById('tiltOut').textContent=tiltI.value+'°'};
+panI.addEventListener('input',setPose);tiltI.addEventListener('input',setPose);setPose();
+
+// selection
+let sel=null;const hi=new THREE.Color(0xe8701a);
+function select(k){sel=k;meshes.forEach(m=>{m.material.emissive.set(m.userData.k===k?hi:0x000000);m.material.emissiveIntensity=m.userData.k===k?.45:0});
+chips.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));
+const p=P[k];if(!p)return;const t=tagName[p.t];
+document.getElementById('pName').textContent=p.n;document.getElementById('pDoes').textContent=p.d;document.getElementById('pDoes').style.color='';
+document.getElementById('pMore').innerHTML=`<div class="k">Source</div><p class="v"><span class="tag ${t[1]}">${t[0]}</span> ${p.l?`<a href="${p.l}">${esc(p.s)}</a>`:esc(p.s)}</p>`}
+chips.addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(b.dataset.k)});
+const ray=new THREE.Raycaster(),mv=new THREE.Vector2();let down=null;
+ren.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
+ren.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;const r=ren.domElement.getBoundingClientRect();mv.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(mv,cam);const h=ray.intersectObjects(meshes)[0];if(h)select(h.object.userData.k)});
+ren.domElement.addEventListener('pointermove',e=>{const r=ren.domElement.getBoundingClientRect();mv.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(mv,cam);ren.domElement.style.cursor=ray.intersectObjects(meshes).length?'pointer':'grab'});
+
+const loop=()=>{ctl.update();ren.render(scene,cam);requestAnimationFrame(loop)};loop();
+}else{document.getElementById('loading').textContent='The 3D model needs WebGL. The parts list is in the Parts & sources tab.'}
+}
+</script>
+</body>
+</html>
