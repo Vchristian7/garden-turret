@@ -139,11 +139,11 @@ td.n{white-space:nowrap;font-weight:600}
 <div>
 <h2>How a shot happens</h2>
 <div class="flow" style="grid-template-columns:minmax(0,1fr)">
-<div><small>1 · See</small><b>Camera Module 3 Wide</b><span>102° × 67° view of the garden, fixed to the turret plate.</span></div>
+<div><small>1 · See</small><b>Camera Module 3 Wide</b><span>102° × 67° view of the garden, fixed to the top plate so it turns with pan.</span></div>
 <div><small>2 · Detect</small><b>AI HAT+ (Hailo-8L)</b><span>YOLOv8 finds and boxes animals at about 30 frames a second.</span></div>
 <div><small>3 · Aim</small><b>Raspberry Pi 5</b><span>Converts the box into pan/tilt angles, leads moving targets, sends G-code over USB.</span></div>
 <div><small>4 · Move</small><b>Marlin motherboard</b><span>Plans smooth moves and drives the two steppers through belt reductions.</span></div>
-<div><small>5 · Fire</small><b>Trigger servo</b><span>After a few frames on target, the servo pulls the trigger for a timed burst.</span></div>
+<div><small>5 · Fire</small><b>Trigger servo</b><span>After a few frames on target, an MG996R servo presses the trigger for a timed burst.</span></div>
 </div>
 </div>
 </div>
@@ -151,59 +151,69 @@ td.n{white-space:nowrap;font-weight:600}
 
 <section class="panel" id="mechanics" role="tabpanel" hidden>
 <h2>Mechanics</h2>
-<p>Everything is built around two belt-driven axes. Belts were chosen over direct drive because the reduction multiplies motor torque and divides each motor step into a smaller angle, which matters with a 31" gun hanging off the tilt axis. Both belts are closed loops: with no joint or clamp, there's nothing to slip and no weak point. Each motor sits in a slot so it can slide to tension its belt.</p>
+<p>Both axes use the same drive: a 20-tooth pulley on a stepper, a 100-tooth pulley on the axis, and a 280 mm closed-loop GT2 belt. That's a 5:1 reduction. It multiplies the motor's torque by five and turns each 1.8° motor step into 0.36°. With 16× microstepping, that's 44.44 steps per degree, the value set in the firmware. Closed-loop belts have no joint, so there's no clamp to slip and no weak point.</p>
 <div class="grid2">
 <div class="box"><h3>Pan axis</h3>
 <ul class="l">
-<li><b>Bearing:</b> an 8" lazy susan carries the entire upper turret.</li>
-<li><b>Drive:</b> a 100-tooth GT2 pulley is fixed to a center hub that never turns. The pan motor rides on the rotating deck with a 20-tooth pulley and "walks" itself around the hub on a closed-loop belt.</li>
-<li><b>Ratio:</b> 100 ÷ 20 = 5:1. A 1.8° motor step becomes 0.36°, and with 16× microstepping each step is about 0.02°.</li>
-<li><b>Range:</b> ±170°, limited in software so the cables never wind up.</li>
+<li><b>Bearing:</b> an 8" lazy susan rated for 400 lb. It carries all the weight, so the motor only has to turn the load, never hold it up.</li>
+<li><b>Fixed hub:</b> a printed hub screwed down through the Ender plate holds the 100T pulley still, on six M4 bolts on a 46 mm circle. Its 30 mm bore carries the power cable up into the turret, and a fin on it trips the pan endstop.</li>
+<li><b>Drive:</b> the pan motor hangs face-up in a bracket on the rotating deck, 75.7 mm from the axis, and "walks" itself around the fixed pulley.</li>
+<li><b>Tension:</b> the bracket slides 5 mm in and 7.5 mm out on a spring, so it fits belts from about 271 to 294 mm.</li>
+<li><b>Range:</b> ±170°, limited in software so the cable through the hub never winds up.</li>
 </ul></div>
 <div class="box"><h3>Tilt axis</h3>
 <ul class="l">
-<li><b>Frame:</b> two 17" 2040 aluminum extrusions bolted straight up from the top plate through their end holes.</li>
-<li><b>Cradle:</b> side rails clamp the gun's receiver, with the axle placed at the gun's balance point so the motor holds as little weight as possible.</li>
-<li><b>Drive:</b> the second stepper sits on the right upright and turns a large pulley on the axle through a closed-loop belt.</li>
+<li><b>Frame:</b> two 17" 2040 extrusions from the printer, bolted straight up through the top plate.</li>
+<li><b>Bearings:</b> a printed tilt head and bearing block cap the uprights, each holding a 608 bearing 22 mm above the top.</li>
+<li><b>Axle:</b> a short M8 bolt through each bearing instead of one rod, because a rod would pass through the gun. Collars and spacers clamp only the bearings' inner rings.</li>
+<li><b>Cradle:</b> a printed yoke hangs from the two bolts with its bridge over the gun. A 2020 spine and two strap saddles hold the gun from above, so the grip and magazine hang free.</li>
+<li><b>Balance:</b> the axle height adjusts in 5 mm notches from 60 to 130 mm below the bridge, and the gun slides along the spine. Balanced, it stays wherever it's tilted.</li>
 <li><b>Range:</b> −45° (down into the rows) to +20°.</li>
 </ul></div>
 </div>
-<h3>The pan stack, bottom to top</h3>
+<h3>The stack, bottom to top</h3>
 <div class="scroll"><table class="stack">
 <thead><tr><th>Layer</th><th>Material</th><th>Job</th></tr></thead>
 <tbody>
-<tr><td class="n">Plywood base</td><td>¾" plywood</td><td>Bolts to the top of the 4×4 post</td></tr>
-<tr><td class="n">Ender bottom plate</td><td>Aluminum (from printer)</td><td>Drilled and bolted to the base; the fixed mount, carries the 100T hub</td></tr>
-<tr><td class="n">Lazy susan</td><td>Steel, 8"</td><td>Pan bearing; wide ring bolts up through 4 far-apart holes</td></tr>
-<tr><td class="n">Top deck</td><td>PA6-CF (printed)</td><td>Turns with pan; the pan motor rides here</td></tr>
-<tr><td class="n">Top plate</td><td>Ender heated bed plate (aluminum)</td><td>Stiff plate on standoffs; holds the uprights and the camera</td></tr>
+<tr><td class="n">Plywood base</td><td>¾" plywood</td><td>Screws to the top of the 4×4 post</td></tr>
+<tr><td class="n">Ender bottom plate</td><td>Aluminum (from printer)</td><td>Fixed mount; holds the bearing's lower ring and the hub</td></tr>
+<tr><td class="n">Lazy susan</td><td>Steel, 8"</td><td>Pan bearing; wide ring turns with the deck</td></tr>
+<tr><td class="n">Deck</td><td>PA6-CF, Ø226 × 14 mm</td><td>Turns with pan; carries the pan motor bracket. Rim notches drain rain outside the bearing</td></tr>
+<tr><td class="n">Electronics bay</td><td>6 printed 57 mm standoffs on M5 rod</td><td>Board, Pi and converters, under cover and turning with the turret</td></tr>
+<tr><td class="n">Top plate</td><td>Ender heated bed plate (aluminum)</td><td>Holds the uprights and camera; six M5 on a 196 mm circle</td></tr>
 </tbody></table></div>
+<h3>Printed parts</h3>
+<p>Every printed part is PA6-CF (carbon-fiber nylon), printed on an Elegoo Centauri Carbon 2. Nylon-CF is much stiffer than PLA or PETG, doesn't slowly sag under constant load, and doesn't soften in summer sun. Load-bearing parts like the yoke use 5 walls and at least 40% infill; small collars and spacers are printed solid.</p>
 <h3>Motion tuning</h3>
-<p>The gun weighs about 7 lb, so quick starts and stops make the barrel wobble. Acceleration is set per axis (pan 300°/s², tilt 150°/s² by default) and can be adjusted live from the phone with <code>M201</code>/<code>M204</code> without reflashing.</p>
+<p>The gun weighs about 7 lb, so quick starts and stops make the barrel wobble. Acceleration is set per axis and can be adjusted live from the phone without reflashing. The 42-34 tilt motor gives roughly 25 to 30 N·cm, and every centimeter the gun sits off-balance costs about 4 N·cm, which is why balance matters so much.</p>
 </section>
 
 <section class="panel" id="electronics" role="tabpanel" hidden>
 <h2>Electronics</h2>
-<p>All electronics except the motors, servo and camera sit in a box on the post, so only light parts ride on the moving turret.</p>
+<p>The electronics live in a bay between the deck and the top plate, turning with the turret and out of the spray. Only the power cord crosses the rotating joint, up through the hub's center.</p>
 <div class="grid2">
 <div class="box"><h3>Power: one plug</h3>
 <ul class="l">
-<li><b>24 V supply</b> (from the printer) powers the motherboard and both steppers.</li>
-<li><b>24 V → 5 V, 5 A buck converter</b> set to 5.1 V feeds the Pi over USB-C, behind an inline fuse. The Pi 5 with the AI HAT can draw 3 A or more under load.</li>
-<li>The trigger servo runs from its own regulated rail off the 24 V supply.</li>
+<li><b>24 V supply</b> from the printer, behind a 5 A fuse, on a GFCI outdoor outlet.</li>
+<li><b>24 V → 5.1 V, 5 A buck converter</b> feeds the Pi over USB-C. The Pi 5 with the AI HAT can draw 3 A or more under load.</li>
+<li><b>24 V → 6 V, 4 A waterproof converter</b> powers the trigger servo, sharing a ground with the board so the servo can read its signal.</li>
 </ul></div>
 <div class="box"><h3>Signals</h3>
 <ul class="l">
-<li><b>Pi → motherboard:</b> USB serial at 250,000 baud carrying G-code.</li>
-<li><b>Camera → Pi:</b> CSI ribbon, routed under the raised camera housing.</li>
-<li><b>Motherboard → servo:</b> PWM through Marlin's servo output, set with <code>M280</code>.</li>
+<li><b>Pi → board:</b> USB serial at 250,000 baud carrying G-code. Pan is X, tilt is Y.</li>
+<li><b>Board → servo:</b> the BLTouch probe port's signal pin, driven with <code>M280</code>.</li>
+<li><b>Camera → Pi:</b> CSI ribbon.</li>
 <li><b>Pi → phone:</b> Wi-Fi; the control page is served by the Pi itself.</li>
 </ul></div>
 </div>
+<h3>The board</h3>
+<p>The printer's Creality v4.2.2 board (GD32F303RET6 chip) runs both steppers through its built-in drivers. A 3D printer board is already a precise motion controller, so it replaces separate stepper drivers and handles smooth acceleration on its own.</p>
+<h3>The trigger</h3>
+<p>An MG996R metal-gear servo, clamped under the trigger guard with two heavy zip ties, presses the trigger with a printed arm. It's rated 15.2 kg·cm at 6 V, so on its 12 mm arm it pulls about 120 N, roughly 13 times the trigger's pull. Three arm heights fit different guard bars.</p>
 <h3>Why a Pi 5 with only 2 GB</h3>
-<p>Object detection runs on the AI HAT's Hailo-8L chip, not the Pi's CPU, so extra RAM wouldn't speed anything up. The 2 GB model saved money during a year of Pi price increases.</p>
-<h3>Why the standard camera, not NoIR</h3>
-<p>The standard Camera Module 3 gives true colors in daylight, which helps the detector. The Wide version's 102° field covers the garden without moving the camera.</p>
+<p>Detection runs on the AI HAT's Hailo-8L chip, not the Pi's processor, so more memory wouldn't make it faster.</p>
+<h3>Why the camera is fixed</h3>
+<p>The Camera Module 3 Wide sits on the top plate, so it turns with pan but not tilt. Mounted on the gun, it shook with the barrel. Fixed, the picture stays steady, and its 67° vertical view covers the whole −45° to +20° tilt range.</p>
 </section>
 
 <section class="panel" id="software" role="tabpanel" hidden>
@@ -213,7 +223,7 @@ td.n{white-space:nowrap;font-weight:600}
 <div>
 <h3>Tracking</h3>
 <ul class="l">
-<li><b>Pixel to angle:</b> the center of the target's box is converted to pan and tilt angles using the camera's field of view.</li>
+<li><b>Pixel to angle:</b> the center of the target's box is converted to pan and tilt angles using the camera's field of view. Because the camera doesn't tilt, the target's height in the picture gives its tilt angle directly.</li>
 <li><b>Partial steps:</b> each frame the turret moves only part of the way to the target. It eases on smoothly instead of overshooting.</li>
 <li><b>Short queue:</b> only one or two moves wait in the motherboard at a time, so the turret aims where the animal is now, not where it was.</li>
 <li><b>Lead:</b> target speed is measured between frames and the aim is pushed ahead by about 0.25 s.</li>
@@ -225,7 +235,8 @@ td.n{white-space:nowrap;font-weight:600}
 <div>
 <h3>Phone page</h3>
 <ul class="l">
-<li>Live video with detection boxes and a crosshair</li>
+<li>Live video with detection boxes and a crosshair that rides up and down with the gun's tilt</li>
+<li>Tilt gauge on the edge of the video, with the exact angle</li>
 <li>Auto / Manual switch; any manual control takes over</li>
 <li>Touch joystick, tap-to-aim on the video, and hold-to-fire</li>
 <li>Target picker, burst length, cooldown and confidence threshold</li>
@@ -248,11 +259,12 @@ td.n{white-space:nowrap;font-weight:600}
 
 <section class="panel" id="firmware" role="tabpanel" hidden>
 <h2>Firmware</h2>
-<p>The printer's motherboard runs a custom build of Marlin 2.1.2.5, compiled for a two-axis turret. Changes from stock:</p>
+<p>The printer's Creality v4.2.2 board (GD32F303RET6) runs a custom build of Marlin 2.1.2.5, compiled for a two-axis turret. Changes from stock:</p>
 <div class="grid2" style="align-items:start">
 <ul class="l">
 <li><b>Two axes only.</b> Z and the extruder are removed, along with SD printing and the printer menus.</li>
-<li><b>Degrees, not millimeters.</b> Steps-per-unit are set so <code>G1 X90</code> means "pan to 90°".</li>
+<li><b>Degrees, not millimeters.</b> 44.44 steps per degree on both axes (200 steps × 16 microsteps × 5:1 ÷ 360°), so <code>G1 X90</code> means "pan to 90°".</li>
+<li><b>One servo.</b> The trigger servo runs on the BLTouch port, set with <code>M280</code>.</li>
 <li><b>Faster serial.</b> 250,000 baud instead of 115,200, so aim updates arrive quickly.</li>
 <li><b>Emergency stops.</b> <code>M410</code> (stop moves now) and <code>M112</code> (full stop) work even with a full queue.</li>
 <li><b>Fail-safe trigger.</b> The trigger releases the moment the board halts or gets an emergency stop.</li>
@@ -278,10 +290,10 @@ td.n{white-space:nowrap;font-weight:600}
 <p>Everything comes in one package, sorted into folders by function. Start with the assembly guide.</p>
 <p><a class="dl" href="Garden-Turret.zip" download style="margin-top:0">Download project files (ZIP)</a></p>
 <ul class="files">
-<li><code>1 Assembly Guide/</code><span>A 15-page PDF in 15 numbered steps: stripping the donor printer, the full mechanical build, wiring, flashing the firmware, installing the software, bench testing, calibration and outdoor mounting.</span></li>
+<li><code>1 Assembly Guide/</code><span>A 17-page PDF in 16 numbered steps, with full parts, printing and fastener lists: stripping the donor printer, the mechanical build, wiring, flashing the firmware, installing the software, bench testing, calibration and outdoor mounting.</span></li>
 <li><code>2 Pi Software/</code><span><code>turret.zip</code>: the program, phone page and installer below.</span></li>
 <li><code>3 Firmware/</code><span>The Marlin <code>.bin</code> and its configuration files.</span></li>
-<li><code>4 Printed Parts/</code><span>STL files for the deck, camera housing, cradle rails and brackets.</span></li>
+<li><code>4 Printed Parts/</code><span>STL files for the hub, deck, motor bracket, standoffs, tilt head and bearing block, pulleys, axle collars and spacers, yoke, saddles, trigger clamp and arms, and camera housing.</span></li>
 </ul>
 <h3>Inside the software and firmware</h3>
 <ul class="files">
@@ -311,24 +323,29 @@ footer{border-top:1px solid var(--line);padding:22px 0 30px;color:var(--dim);fon
 <script>
 {
 const P={
-post:{n:'4×4 post',d:'Holds the turret about 5½ ft up so the camera sees over the plants and can aim down into the rows.',s:'Lumber yard',t:'buy'},
-base:{n:'Plywood base',d:'Spreads the load across the top of the post and gives the metal plate something solid to bolt to.',s:'Scrap ¾" plywood',t:'buy'},
-ender:{n:'Ender bottom plate + 100T hub',d:'The fixed part of the pan axis. The 100-tooth pulley on its center hub never turns; the pan motor walks around it.',s:'Ender-3 Neo frame; GT2 100T pulley',t:'ender'},
-susan:{n:'8" lazy susan bearing',d:'The pan bearing. It carries the full weight of the upper turret and lets it turn smoothly.',s:'Hardware store / Amazon',t:'buy'},
-deck:{n:'PA6-CF top deck',d:'Rotating deck printed in carbon-fiber nylon for stiffness. The pan motor is mounted to it.',s:'Printed',t:'print'},
-panmotor:{n:'Pan stepper (42-34)',d:'NEMA 17 motor with a 20T pulley. Rides on the deck and drives against the fixed 100T hub for 5:1 reduction.',s:'Ender-3 Neo',t:'ender'},
-belt:{n:'GT2 closed-loop belts',d:'Molded toothed loops linking each motor to its larger pulley. No joint means no clamp to slip and no weak point, so the turret always knows its angle.',s:'Closed-loop GT2 belts, 6 mm',t:'buy'},
-plate:{n:'Top plate (Ender bed plate)',d:'The printer\'s heated bed plate, reused as a flat, stiff aluminum top plate on standoffs above the deck. The uprights and the camera mount to it. Its heater is left unpowered.',s:'Ender-3 Neo heated bed',t:'ender'},
-upright:{n:'2040 extrusion uprights',d:'Two 17" aluminum extrusions bolted straight up through their end holes. They carry the tilt axle.',s:'Aluminum extrusion',t:'buy'},
-tiltmotor:{n:'Tilt stepper (42-34)',d:'Second NEMA 17, mounted on the right upright. Drives the large pulley on the tilt axle through a belt.',s:'Ender-3 Neo',t:'ender'},
-axle:{n:'Tilt axle + pulley',d:'Runs between the uprights at the gun\'s balance point. The large pulley gives the tilt axis its reduction.',s:'Steel rod; GT2 pulley',t:'buy'},
-cradle:{n:'Gun cradle',d:'Side rails that clamp the receiver and hang the gun from the tilt axle.',s:'Printed + hardware',t:'print'},
-gun:{n:'Electric water gun',d:'M4-style electric water gun, about 31" long and 7 lb. A pump fires a stream each time the trigger closes.',s:'Imported toy water gun',t:'buy'},
+post:{n:'4×4 post',d:'Holds the turret about 5½ ft up so the camera sees over the plants and sprays down into the rows. Set 2 ft deep.',s:'Lumber yard',t:'buy'},
+base:{n:'Plywood base',d:'¾" plywood, 10 × 10", screwed to the top of the post. The Ender plate and hub screw down into it.',s:'Scrap ¾" plywood',t:'buy'},
+ender:{n:'Ender bottom plate',d:'The fixed mount for the pan axis. The lazy susan\'s lower ring and the fixed hub screw to it.',s:'Ender-3 Neo frame',t:'ender'},
+susan:{n:'8" lazy susan bearing',d:'Pan bearing rated for 400 lb. It carries all the weight, so the pan motor only turns the load and never holds it up.',s:'Hardware store / Amazon',t:'buy'},
+hub:{n:'Fixed hub + 100T pan pulley',d:'Printed hub screwed through the Ender plate. Holds the 100-tooth pulley still on six M4 bolts (46 mm circle), carries the power cable up its 30 mm bore, and has a fin that trips the pan endstop. Shims of 1 to 5 mm line its teeth up with the motor\'s.',s:'Printed, PA6-CF',t:'print'},
+deck:{n:'Pan deck',d:'Printed Ø226 × 14 mm deck that turns with the turret. Radial slots fit the bearing\'s ring, and rim notches drain rain outside the bearing.',s:'Printed, PA6-CF',t:'print'},
+panmotor:{n:'Pan stepper + bracket',d:'Creality 42-34 NEMA 17 with its 20T pulley, hanging face-up in a printed bracket 75.7 mm from the axis. A spring slides it to tension the belt. 5:1 reduction, 44.44 steps per degree.',s:'Motor from the Ender-3 Neo; bracket printed',t:'ender'},
+belt:{n:'GT2 closed-loop belts',d:'Two 280 mm × 6 mm loops, one per axis. No joint means no clamp to slip and no weak point.',s:'Closed-loop GT2 belts',t:'buy'},
+standoffs:{n:'Standoffs (×6)',d:'Printed 57 mm tubes over M5 threaded rod, holding the top plate above the deck. Deck, standoffs and plate form a stiff box.',s:'Printed + M5 rod',t:'print'},
+ebox:{n:'Electronics bay',d:'Between the deck and top plate, turning with the turret and out of the spray: the Creality v4.2.2 board, Raspberry Pi 5 + AI HAT+, 5 V and 6 V converters and a 5 A fuse.',s:'Pi 5 from CanaKit; AI HAT+ from Raspberry Pi; board and supply from the Ender',t:'buy',l:'https://www.raspberrypi.com/products/ai-hat/'},
+plate:{n:'Top plate (Ender bed plate)',d:'The printer\'s heated bed plate reused as a flat, stiff top plate, bolted to the standoffs with six M5 on a 196 mm circle. Its heater is disconnected.',s:'Ender-3 Neo heated bed',t:'ender'},
+upright:{n:'2040 uprights',d:'Two 17" aluminum extrusions from the printer, bolted straight up through the top plate. They carry the tilt axis.',s:'Ender-3 Neo frame',t:'ender'},
+thead:{n:'Tilt head + bearing block',d:'Printed caps on the uprights, each holding a 608 bearing 22 mm above the top. The tilt head also carries the tilt motor in an angled slot for belt tension.',s:'Printed, PA6-CF; 608 bearings',t:'print'},
+tiltmotor:{n:'Tilt stepper',d:'Second 42-34 on the outside of the tilt head, driving the 100T tilt pulley through a 280 mm belt for the same 5:1 reduction.',s:'Ender-3 Neo',t:'ender'},
+axle:{n:'M8 axle bolts',d:'A short M8 bolt through each bearing instead of one rod, which would pass through the gun. M8 × 50 on the motor side, M8 × 45 on the other, with printed collars and spacers clamping the bearings\' inner rings.',s:'Hardware store; collars printed',t:'buy'},
+tpulley:{n:'100T tilt pulley',d:'Printed 100-tooth pulley bolted to the yoke\'s motor-side leg with four M4 × 25, so the belt turns the whole cradle.',s:'Printed, PA6-CF',t:'print'},
+yoke:{n:'Cradle yoke',d:'Printed upside-down U. Its legs hang on the M8 bolts with height notches every 5 mm (60 to 130 mm), and its bridge sits over the gun.',s:'Printed, PA6-CF (5 walls, 40%+ infill)',t:'print'},
+spine:{n:'2020 spine + strap saddles',d:'A 2020 extrusion under the yoke bridge with two printed V-saddles, lined with rubber and strapped around the handguard and stock tube. The gun slides along it to balance.',s:'Extrusion from the Ender; saddles printed',t:'ender'},
+gun:{n:'Electric water gun',d:'M4-style electric water gun, about 31" long and 7 lb. A pump fires a stream while the trigger is pressed.',s:'Imported toy water gun',t:'buy'},
 battery:{n:'Battery pack (magazine)',d:'The gun\'s rechargeable battery, shaped like a magazine. It powers the gun\'s pump.',s:'Came with the water gun',t:'buy'},
-servo:{n:'Trigger servo',d:'Pulls the trigger on command from the motherboard (M280). It releases automatically if anything stops or disconnects.',s:'Hobby servo',t:'buy'},
-camera:{n:'Camera + housing',d:'Camera Module 3 Wide in a sealed printed housing, tilt-adjustable on a GoPro-style mount at the front of the plate.',s:'Raspberry Pi; housing printed',t:'buy',l:'https://www.raspberrypi.com/products/camera-module-3/'},
-ebox:{n:'Electronics box',d:'Holds the Raspberry Pi 5 + AI HAT+, the Marlin motherboard, the 24 V supply and the 5 V buck converter.',s:'Pi 5 from CanaKit; AI HAT+ from Raspberry Pi; board and supply from the Ender',t:'buy',l:'https://www.raspberrypi.com/products/ai-hat/'},
-cable:{n:'Cable run',d:'Motor, servo and camera cables run up the post with slack at the pan center for ±170° of travel.',s:'Ender wiring + extensions',t:'ender'}
+servo:{n:'Trigger servo',d:'MG996R metal-gear servo (15.2 kg·cm at 6 V) in a printed clamp zip-tied under the trigger guard. A printed arm presses the trigger with about 120 N. Driven from the board\'s BLTouch port.',s:'Miuzei MG996R; clamp and arm printed',t:'buy'},
+camera:{n:'Camera + housing',d:'Camera Module 3 Wide in a sealed printed housing on a GoPro-style mount at the front of the top plate. It turns with pan but not tilt, so the picture stays steady.',s:'Raspberry Pi; housing printed',t:'buy',l:'https://www.raspberrypi.com/products/camera-module-3/'},
+cable:{n:'Power cord',d:'The only cable crossing the rotating joint. It comes up through the base and the hub\'s bore into the bay, which is why pan is limited to ±170°.',s:'24 V supply from the Ender, GFCI outlet',t:'ender'}
 };
 const tagName={buy:['Bought','t-buy'],ender:['From the Ender-3 Neo','t-ender'],print:['3D printed','t-print']};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -351,12 +368,12 @@ if(window.THREE){
 document.getElementById('loading').remove();
 const scene=new THREE.Scene();
 const cam=new THREE.PerspectiveCamera(36,1,0.5,500);
-cam.position.set(46,30,52);
+cam.position.set(52,32,58);
 const ren=new THREE.WebGLRenderer({antialias:true,alpha:true});
 ren.setPixelRatio(Math.min(devicePixelRatio,2));
 view.prepend(ren.domElement);
 const ctl=new THREE.OrbitControls(cam,ren.domElement);
-ctl.target.set(0,6,0);ctl.enableDamping=true;ctl.minDistance=18;ctl.maxDistance=140;ctl.maxPolarAngle=Math.PI*0.62;
+ctl.target.set(0,8,0);ctl.enableDamping=true;ctl.minDistance=18;ctl.maxDistance=140;ctl.maxPolarAngle=Math.PI*0.62;
 scene.add(new THREE.HemisphereLight(0xffffff,0x5a6b5f,0.85));
 const sun=new THREE.DirectionalLight(0xffffff,0.75);sun.position.set(30,60,40);scene.add(sun);
 const fill=new THREE.DirectionalLight(0xffffff,0.25);fill.position.set(-40,10,-30);scene.add(fill);
@@ -370,46 +387,59 @@ const C=(r1,r2,h,s=32)=>new THREE.CylinderGeometry(r1,r2,h,s);
 
 // fixed base (units: inches)
 add(scene,B(3.5,30,3.5),mat.wood,0,-15.75,0,'post');
-add(scene,B(10,.75,10),mat.ply,0,.375-0.75,0,'base');
-add(scene,B(9,.25,9),mat.alu,0,.125,0,'ender');
-add(scene,C(1.6,1.6,.55,48),mat.alu,0,.55,0,'ender');
-add(scene,C(4,4,.35,64),mat.steel,0,.45,0,'susan');
-add(scene,B(9,7,4),mat.box,0,-12,3.9,'ebox');
-add(scene,B(1.4,.6,.2),mat.green,-2.5,-10,5.95,'ebox');
-add(scene,C(.25,.25,14,12),mat.belt,1.2,-4.5,2.1,'cable');
-
+add(scene,B(10,.75,10),mat.ply,0,-.375,0,'base');
+add(scene,B(9,.2,9),mat.alu,0,.1,0,'ender');
+add(scene,new THREE.TorusGeometry(3.7,.16,10,64),mat.steel,0,.35,0,'susan',Math.PI/2);
+add(scene,new THREE.TorusGeometry(3.4,.14,10,64),mat.steel,0,.25,0,'susan',Math.PI/2);
+add(scene,C(.98,.98,2.3,32),mat.nylon,0,1.35,0,'hub');
+add(scene,C(1.32,1.32,.45,48),M(0x3f7fbf),0,2.72,0,'hub');
+add(scene,B(.12,.5,.6),mat.orange,1.05,.5,0,'hub');
+add(scene,C(.2,.2,6,12),mat.belt,1.95,-3,1.95,'cable');
 // pan group
 const pan=new THREE.Group();scene.add(pan);
-add(pan,C(5,5,.4,64),mat.nylon,0,.85,0,'deck');
-add(pan,B(1.65,1.34,1.65),mat.motor,-3.1,1.72,1.9,'panmotor');
-add(pan,B(1.67,.15,1.67),mat.motorcap,-3.1,2.45,1.9,'panmotor');
-add(pan,C(.5,.5,.4,24),mat.steel,-3.1,.25,1.9,'panmotor');
-{const dx=-3.1,dz=1.9,len=Math.hypot(dx,dz),ang=Math.atan2(dz,dx);
-for(const s of[-1,1]){const off=s*1.2;const b=add(pan,B(len,.24,.06),mat.belt,dx/2-Math.sin(ang)*off*.75,.3,dz/2+Math.cos(ang)*off*.75,'belt');b.rotation.y=-ang;}}
-for(const[x,z]of[[-4.1,-4.1],[4.1,-4.1],[-4.1,4.1],[4.1,4.1]])add(pan,C(.25,.25,1.8,12),mat.steel,x,1.95,z,'plate');
-add(pan,B(9.25,.25,9.25),mat.alu,0,2.95,0,'plate');
-const UH=17,uy=3.08+UH/2;
-add(pan,B(.79,UH,1.57),mat.alu,-3.6,uy,0,'upright');
-add(pan,B(.79,UH,1.57),mat.alu,3.6,uy,0,'upright');
-for(const x of[-3.6,3.6])for(let i=0;i<2;i++)add(pan,B(.82,UH,.12),mat.steel,x,uy,i?.4:-.4,'upright');
-const PY=18.6;
-add(pan,B(1.65,1.65,1.34),mat.motor,4.85,PY-6,0,'tiltmotor',0,Math.PI/2,0);
-add(pan,B(.15,1.67,1.67),mat.motorcap,5.6,PY-6,0,'tiltmotor');
-add(pan,C(.5,.5,.4,24),mat.steel,4.3,PY-6,0,'tiltmotor',0,0,Math.PI/2);
-for(const s of[-1,1]){const b=add(pan,B(.06,6.1,.24),mat.belt,4.3,PY-3,s*1.05,'belt');b.rotation.x=s*0.09;}
-// camera at front of plate
-add(pan,B(.5,.4,.9),mat.dark,0,3.3,4.2,'camera');
-add(pan,B(1.6,1.3,1.1),mat.polyl,0,4.1,4.7,'camera',-.12);
-add(pan,C(.32,.32,.25,24),mat.lens,0,4.15,5.3,'camera',Math.PI/2-.12);
+add(pan,new THREE.CylinderGeometry(4.45,4.45,.55,64),mat.nylon,0,.78,0,'deck');
+add(pan,new THREE.TorusGeometry(4.35,.1,8,64),mat.nylon,0,1.1,0,'deck',Math.PI/2);
+const MX=2.98;
+add(pan,B(1.65,1.34,1.65),mat.motor,MX,1.75,0,'panmotor');
+add(pan,B(1.9,.16,1.9),M(0x2f5d50),MX,2.5,0,'panmotor');
+for(const[x,z]of[[-.9,-.9],[.9,-.9],[-.9,.9],[.9,.9]])add(pan,B(.18,1.4,.18),M(0x2f5d50),MX+x,1.8,z,'panmotor');
+add(pan,C(.25,.25,.45,24),mat.steel,MX,2.78,0,'panmotor');
+{const len=MX;for(const s of[-1,1])add(pan,B(len,.24,.05),mat.belt,MX/2,2.72,s*.92,'belt');}
+for(let i=0;i<6;i++){const a=i*Math.PI/3+Math.PI/6;add(pan,C(.24,.24,2.24,16),mat.nylon,3.86*Math.cos(a),2.17,3.86*Math.sin(a),'standoffs')}
+add(pan,B(2.6,1.5,3.4),mat.box,-1.95,1.85,0,'ebox');
+add(pan,B(1.2,.12,.9),mat.green,-2.0,2.66,-.6,'ebox');
+add(pan,B(9.25,.12,9.25),mat.alu,0,3.35,0,'plate');
+const UX=3.03,UT=3.41+17;
+for(const x of[-UX,UX]){add(pan,B(.79,17,1.57),mat.alu,x,3.41+8.5,0,'upright');add(pan,B(.82,17,.1),mat.steel,x,3.41+8.5,.4,'upright');add(pan,B(.82,17,.1),mat.steel,x,3.41+8.5,-.4,'upright');}
+const PY=UT+.87;
+for(const x of[-UX,UX]){add(pan,B(1.25,1.9,1.9),mat.nylon,x,UT+.55,0,'thead');add(pan,C(.43,.43,.3,24),M(0xd9a441,{metalness:.5}),x-Math.sign(x)*.5,PY,0,'thead',0,0,Math.PI/2);}
+// tilt motor on the outside of the tilt head, 75.7 mm from the axle at 50 deg
+{const cz=2.98*Math.sin(50*Math.PI/180),cy=PY-2.98*Math.cos(50*Math.PI/180);
+add(pan,B(.6,2.6,2.2),mat.nylon,UX+.55,PY-1.1,1.0,'thead');
+add(pan,B(1.34,1.65,1.65),mat.motor,UX+1.5,cy,cz,'tiltmotor');
+add(pan,B(.12,1.67,1.67),mat.motorcap,UX+2.2,cy,cz,'tiltmotor');
+add(pan,C(.25,.25,.45,24),mat.steel,UX-.35,cy,cz,'tiltmotor',0,0,Math.PI/2);
+const bl=2.98,ba=Math.atan2(cz,-(cy-PY));
+for(const s of[-1,1]){const b=add(pan,B(.24,bl,.05),mat.belt,UX-.75,PY+(cy-PY)/2+s*.6*Math.sin(ba),cz/2+s*.6*Math.cos(ba)*0+s*.6,'belt');b.rotation.x=ba;}}
 
-// tilt group
+// tilt group (origin on the axle)
 const tilt=new THREE.Group();tilt.position.set(0,PY,0);pan.add(tilt);
-add(tilt,C(.25,.25,7.2,16),mat.steel,0,0,0,'axle',0,0,Math.PI/2);
-add(tilt,C(1.6,1.6,.4,48),mat.alu,4.3,0,0,'axle',0,0,Math.PI/2);
-for(const x of[-.95,.95]){add(tilt,B(.2,1.1,13),mat.nylon,x,-.15,1,'cradle');add(tilt,B(.2,2,1.4),mat.nylon,x,0,0,'cradle');}
+add(tilt,C(.16,.16,1.9,16),mat.steel,2.45,0,0,'axle',0,0,Math.PI/2);
+add(tilt,C(.16,.16,1.9,16),mat.steel,-2.45,0,0,'axle',0,0,Math.PI/2);
+add(tilt,C(.26,.26,.28,6),mat.steel,3.45,0,0,'axle',0,0,Math.PI/2);
+add(tilt,C(.26,.26,.28,6),mat.steel,-3.45,0,0,'axle',0,0,Math.PI/2);
+add(tilt,C(1.32,1.32,.45,48),M(0x3f7fbf),2.2,0,0,'tpulley',0,0,Math.PI/2);
+const BR=3.75;
+for(const x of[-1.8,1.8])add(tilt,B(.36,BR+.9,1.7),mat.nylon,x,(BR-.9)/2,0,'yoke');
+add(tilt,B(3.96,.42,1.7),mat.nylon,0,BR+.21,0,'yoke');
+add(tilt,B(.79,.79,12),mat.alu,0,BR-.4,-1.4,'spine');
+add(tilt,B(1.3,.86,1.1),mat.nylon,0,2.53,3.6,'spine');
+add(tilt,B(1.3,1.76,1.1),mat.nylon,0,2.08,-6.9,'spine');
+add(tilt,new THREE.TorusGeometry(1.0,.06,8,32),M(0x1d1f21),0,1.15,3.6,'spine');
+add(tilt,new THREE.TorusGeometry(.62,.06,8,32),M(0x1d1f21),0,.65,-6.9,'spine');
 
 // M4-style water gun, 31" overall, barrel along +z
-const g=new THREE.Group();g.position.set(0,.25,1.5);tilt.add(g);
+const g=new THREE.Group();g.position.set(0,.55,1.1);tilt.add(g);
 const pm=mat.poly,pl=mat.polyl;
 // stock: tapered body + butt pad + buffer tube
 {const s=new THREE.Shape();s.moveTo(0,0);s.lineTo(6.8,.35);s.lineTo(6.8,1.75);s.lineTo(0,2.15);s.lineTo(0,0);
@@ -446,10 +476,10 @@ add(g,C(.45,.45,1.1,20),mat.orange,0,.6,14.9,'gun',Math.PI/2);
 add(g,B(.9,3.2,2.2),pm,0,-3.6,-.55,'battery',.1);
 add(g,B(.95,1.7,2.15),pm,0,-5.85,-.15,'battery',.2);
 add(g,B(.96,.25,2.3),M(0x1a1c1e),0,-6.75,.05,'battery',.2);
-// trigger servo on right rail
-add(tilt,B(.5,.85,1.6),mat.blue,1.3,-.9,-1.4,'servo');
-add(tilt,B(.6,.08,1.9),mat.blue,1.3,-.45,-1.4,'servo');
-add(tilt,B(.06,.06,1.3),mat.steel,.9,-1.25,-.9,'servo',.3);
+// trigger servo clamped under the trigger guard
+add(g,B(.8,.45,1.9),M(0x2a6fd6),0,-2.2,-2.9,'servo');
+add(g,B(.79,1.46,1.57),M(0x1d2b4a),0,-3.15,-2.9,'servo');
+add(g,B(.12,.75,.15),mat.orange,0,-1.75,-2.0,'servo',.2);
 
 // ground disc for scale
 const gr=new THREE.Mesh(new THREE.CircleGeometry(60,64),new THREE.MeshStandardMaterial({color:0x4f7a4a,roughness:1,transparent:true,opacity:.18}));
