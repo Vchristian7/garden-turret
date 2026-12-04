@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Garden Turret</title>
+<meta name="description" content="A pole-mounted water turret that spots deer and squirrels with an AI camera and sprays them. Built from a parted-out 3D printer, with a clickable 3D model, full build guide and project files.">
+<meta property="og:title" content="Garden Turret">
+<meta property="og:description" content="AI-tracking garden water turret built from a parted-out 3D printer. Interactive 3D model, build guide and files.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 /* VOICE everyday maker build log, plain and exact
@@ -246,7 +249,7 @@ td.n{white-space:nowrap;font-weight:600}
 <section class="panel" id="firmware" role="tabpanel" hidden>
 <h2>Firmware</h2>
 <p>The printer's motherboard runs a custom build of Marlin 2.1.2.5, compiled for a two-axis turret. Changes from stock:</p>
-<div class="grid2">
+<div class="grid2" style="align-items:start">
 <ul class="l">
 <li><b>Two axes only.</b> Z and the extruder are removed, along with SD printing and the printer menus.</li>
 <li><b>Degrees, not millimeters.</b> Steps-per-unit are set so <code>G1 X90</code> means "pan to 90°".</li>
@@ -285,7 +288,7 @@ td.n{white-space:nowrap;font-weight:600}
 <li><code>turret.py</code><span>Main program: camera, detection, tracking, firing, clips and the web server.</span></li>
 <li><code>web/index.html</code><span>The phone control page.</span></li>
 <li><code>install.sh</code><span>Installs packages and sets the turret up as a service that starts at boot.</span></li>
-<li><code>Configuration.h</code>, <code>Configuration_adv.h</code><span>Marlin settings for the two-axis turret.</span></li>
+<li><code>Configuration.h + _adv.h</code><span>Marlin settings for the two-axis turret.</span></li>
 <li><code>_Bootscreen.h</code><span>The custom boot screen.</span></li>
 </ul>
 <h3>Built on</h3>
