@@ -155,8 +155,8 @@ td.n{white-space:nowrap;font-weight:600}
 <div class="grid2">
 <div class="box"><h3>Pan axis</h3>
 <ul class="l">
-<li><b>Bearing:</b> an 8" lazy susan rated for 400 lb. It carries all the weight, so the motor only has to turn the load, never hold it up.</li>
-<li><b>Fixed hub:</b> a printed hub screwed down through the Ender plate holds the 100T pulley still, on six M4 bolts on a 46 mm circle. Its 30 mm bore carries the power cable up into the turret, and it has a fin for an optional pan homing switch.</li>
+<li><b>Bearing:</b> an 8" lazy susan rated for 400 lb, bolted straight to the base on the post. It carries all the weight, so the motor only has to turn the load, never hold it up.</li>
+<li><b>Fixed hub:</b> a printed hub screwed straight down to the base holds the 100T pulley still, on six M4 bolts on a 46 mm circle. Its 30 mm bore carries the power cable up into the turret, and it has a fin for an optional pan homing switch.</li>
 <li><b>Drive:</b> the pan motor hangs face-up in a bracket on the rotating deck, 75.7 mm from the axis, and "walks" itself around the fixed pulley.</li>
 <li><b>Tension:</b> the bracket slides 5 mm in and 7.5 mm out, and a printed push clip with a spring keeps the motor pressed outward. Belt tension stays even all the way around, and it fits belts from about 271 to 294 mm.</li>
 <li><b>Range:</b> ±170°, limited in software so the cable through the hub never winds up.</li>
@@ -175,11 +175,10 @@ td.n{white-space:nowrap;font-weight:600}
 <div class="scroll"><table class="stack">
 <thead><tr><th>Layer</th><th>Material</th><th>Job</th></tr></thead>
 <tbody>
-<tr><td class="n">Plywood base</td><td>¾" plywood</td><td>Screws to the top of the 4×4 post</td></tr>
-<tr><td class="n">Ender bottom plate</td><td>Aluminum (from printer)</td><td>Fixed mount; holds the bearing's lower ring and the hub</td></tr>
+<tr><td class="n">Base</td><td>Two Ender frame extrusions (or ¾" plywood)</td><td>Fixed to the post top; the bearing's lower ring and the hub bolt straight to it</td></tr>
 <tr><td class="n">Lazy susan</td><td>Steel, 8"</td><td>Pan bearing; wide ring turns with the deck</td></tr>
-<tr><td class="n">Deck</td><td>PA6-CF, Ø226 mm</td><td>Turns with pan; carries the pan motor bracket. Rim notches drain rain outside the bearing</td></tr>
-<tr><td class="n">Electronics bay</td><td>6 printed 47 mm standoffs on M5 rod</td><td>Board, Pi and converters, under cover and turning with the turret</td></tr>
+<tr><td class="n">Deck (electronics plate)</td><td>PA6-CF, Ø226 mm</td><td>Turns with pan; carries the pan motor bracket and the electronics. Rim notches drain rain outside the bearing</td></tr>
+<tr><td class="n">Electronics bay</td><td>6 printed 47 mm standoffs on M5 × 80 bolts</td><td>Board, Pi and converters, under cover and turning with the turret</td></tr>
 <tr><td class="n">Top plate</td><td>Ender heated bed plate (aluminum)</td><td>Holds the uprights and camera; six M5 on a 196 mm circle</td></tr>
 </tbody></table></div>
 <h3>Printed parts</h3>
@@ -331,14 +330,13 @@ footer{border-top:1px solid var(--line);padding:22px 0 30px;color:var(--dim);fon
 {
 const P={
 post:{n:'4×4 post',d:'Holds the turret about 5½ ft up so the camera sees over the plants and sprays down into the rows. Set 2 ft deep.',s:'Lumber yard',t:'buy'},
-base:{n:'Plywood base',d:'¾" plywood, 10 × 10", screwed to the top of the post. The Ender plate and hub screw down into it.',s:'Scrap ¾" plywood',t:'buy'},
-ender:{n:'Ender bottom plate',d:'The fixed mount for the pan axis. The lazy susan\'s lower ring and the fixed hub screw to it.',s:'Ender-3 Neo frame',t:'ender'},
+base:{n:'Base',d:'Two lengths of the Ender\'s aluminum frame extrusion fixed across the post top (a 10 × 10" piece of ¾" plywood works too). The lazy susan\'s lower ring and the fixed hub bolt straight to it; there is no plate down here.',s:'Ender-3 Neo frame',t:'ender'},
 susan:{n:'8" lazy susan bearing',d:'Pan bearing rated for 400 lb. It carries all the weight, so the pan motor only turns the load and never holds it up.',s:'Hardware store / Amazon',t:'buy'},
-hub:{n:'Fixed hub + 100T pan pulley',d:'Printed hub screwed through the Ender plate. Holds the 100-tooth pulley still on six M4 bolts (46 mm circle), carries the power cable up its 30 mm bore, and has a fin for an optional homing switch. Shims of 1 to 5 mm line its teeth up with the motor\'s.',s:'Printed, PA6-CF',t:'print'},
-deck:{n:'Pan deck',d:'Printed Ø226 mm deck that turns with the turret. Radial slots fit the bearing\'s ring, and rim notches drain rain outside the bearing.',s:'Printed, PA6-CF',t:'print'},
+hub:{n:'Fixed hub + 100T pan pulley',d:'Printed hub screwed straight down to the base. Holds the 100-tooth pulley still on six M4 bolts (46 mm circle), carries the power cable up its 30 mm bore, and has a fin for an optional homing switch. Shims of 1 to 5 mm line its teeth up with the motor\'s.',s:'Printed, PA6-CF',t:'print'},
+deck:{n:'Pan deck (electronics plate)',d:'Printed Ø226 mm deck that turns with the turret. Radial slots fit the bearing\'s ring, and rim notches drain rain outside the bearing.',s:'Printed, PA6-CF',t:'print'},
 panmotor:{n:'Pan stepper + bracket',d:'Creality 42-34 NEMA 17 with its 20T pulley, hanging face-up in a printed bracket 75.7 mm from the axis. A spring slides it to tension the belt. 5:1 reduction, 44.44 steps per degree.',s:'Motor from the Ender-3 Neo; bracket printed',t:'ender'},
 belt:{n:'GT2 closed-loop belts',d:'Two 280 mm × 6 mm loops, one per axis. No joint means no clamp to slip and no weak point.',s:'Closed-loop GT2 belts',t:'buy'},
-standoffs:{n:'Standoffs (×6)',d:'Printed 47 mm tubes over M5 threaded rod, holding the top plate above the deck. Deck, standoffs and plate form a stiff box.',s:'Printed + M5 rod',t:'print'},
+standoffs:{n:'Standoffs (×6)',d:'Printed 47 mm spacers holding the top plate above the deck. Six M5 × 80 bolts go down through the plate and standoffs into nuts in the deck, making one stiff box.',s:'Printed + M5 × 80 bolts',t:'print'},
 ebox:{n:'Electronics bay',d:'Between the deck and top plate, turning with the turret and out of the spray: the Creality v4.2.2 board, Raspberry Pi 5 + AI HAT+, 5 V and 6 V converters and a 5 A fuse.',s:'Pi 5 from CanaKit; AI HAT+ from Raspberry Pi; board and supply from the Ender',t:'buy',l:'https://www.raspberrypi.com/products/ai-hat/'},
 plate:{n:'Top plate (Ender bed plate)',d:'The printer\'s heated bed plate reused as a flat, stiff top plate, bolted to the standoffs with six M5 on a 196 mm circle. Its heater is disconnected.',s:'Ender-3 Neo heated bed',t:'ender'},
 upright:{n:'2040 uprights',d:'Two 17" aluminum extrusions from the printer, bolted straight up through the top plate. They carry the tilt axis.',s:'Ender-3 Neo frame',t:'ender'},
@@ -393,9 +391,8 @@ const B=(w,h,d)=>new THREE.BoxGeometry(w,h,d);
 const C=(r1,r2,h,s=32)=>new THREE.CylinderGeometry(r1,r2,h,s);
 
 // fixed base (units: inches)
-add(scene,B(3.5,30,3.5),mat.wood,0,-15.75,0,'post');
-add(scene,B(10,.75,10),mat.ply,0,-.375,0,'base');
-add(scene,B(9,.2,9),mat.alu,0,.1,0,'ender');
+add(scene,B(3.5,30,3.5),mat.wood,0,-16.57,0,'post');
+for(const z of[-1.0,1.0]){add(scene,B(10,1.57,.79),mat.alu,0,-.785,z,'base');add(scene,B(10,.1,.82),mat.steel,0,0,z,'base');}
 add(scene,new THREE.TorusGeometry(3.7,.16,10,64),mat.steel,0,.35,0,'susan',Math.PI/2);
 add(scene,new THREE.TorusGeometry(3.4,.14,10,64),mat.steel,0,.25,0,'susan',Math.PI/2);
 add(scene,C(.98,.98,2.3,32),mat.nylon,0,1.35,0,'hub');
@@ -490,7 +487,7 @@ add(g,B(.12,.75,.15),mat.orange,0,-1.75,-2.0,'servo',.2);
 
 // ground disc for scale
 const gr=new THREE.Mesh(new THREE.CircleGeometry(60,64),new THREE.MeshStandardMaterial({color:0x4f7a4a,roughness:1,transparent:true,opacity:.18}));
-gr.rotation.x=-Math.PI/2;gr.position.y=-30.8;scene.add(gr);
+gr.rotation.x=-Math.PI/2;gr.position.y=-31.6;scene.add(gr);
 
 // sizing
 const size=()=>{const w=view.clientWidth,h=view.clientHeight;ren.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<520?48:36;cam.updateProjectionMatrix()};
